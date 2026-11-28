@@ -8,6 +8,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import cast
 
+import cyclopts
 import pytest
 from rich.text import Text
 
@@ -74,6 +75,21 @@ def test_attrition_reports_a_live_unit(capsys: pytest.CaptureFixture[str]) -> No
     unit, name = _live_unit()
     _sim(unit, "--incoming", "d6-2", "--runs", "20", "--max-rounds", "3")
     assert name in capsys.readouterr().out
+
+
+def test_incoming_rounds_limit_where_incoming_lands(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    unit, _ = _live_unit()
+    _sim(unit, "--incoming", "d6-2", "--incoming-rounds", "2", "--runs", "20")
+    assert "in Rounds 1\N{EN DASH}2" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("rounds", ["0", "-1"])
+def test_incoming_rounds_must_be_at_least_one(rounds: str) -> None:
+    unit, _ = _live_unit()
+    with pytest.raises(cyclopts.ValidationError):
+        _sim(unit, "--incoming", "d6", "--incoming-rounds", rounds)
 
 
 def test_an_unknown_unit_is_rejected_with_a_suggestion() -> None:
@@ -322,6 +338,18 @@ def test_damage_army_numbers_its_units_and_skips_by_table(
     assert _cells(out, "Red Squad")[:2] == ["1", "Red Squad"]
     assert _cells(out, "Squad")[:2] == ["3", "Squad"]
     assert "skipped: Beast" in out
+
+
+def test_damage_army_and_race_take_incoming_rounds(
+    capsys: pytest.CaptureFixture[str], army_on_disk: str
+) -> None:
+    race_name = _live_unit()[0].partition(".")[0]
+    options = ["--incoming", "d6", "--incoming-rounds", "3", "--runs", "3"]
+    expected = "Start: none · Incoming: regular:d6 in Rounds 1\N{EN DASH}3 ·"
+    _sim_army(army_on_disk, *options)
+    assert capsys.readouterr().out.splitlines()[1].startswith(expected)
+    _sim_race(race_name, *options)
+    assert capsys.readouterr().out.splitlines()[1].startswith(expected)
 
 
 def _spy_on_healing(monkeypatch: pytest.MonkeyPatch, builder: str) -> list[bool]:

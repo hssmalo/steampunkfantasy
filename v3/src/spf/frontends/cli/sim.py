@@ -23,6 +23,7 @@ from spf.sim.tables import CompiledTable
 from spf.sim.units import scenario_of, unit_scenario
 
 _START_HELP = f"The starting state. {GRAMMAR}"
+_AT_LEAST_ONE = cyclopts.validators.Number(gte=1)
 _STRENGTH = re.compile(r"(?P<name>.+)\[(?P<strength>\d+)\]")
 UNPARSED_STYLE = "bold red"
 """How Damage table text the simulator does not play is colored."""
@@ -45,6 +46,7 @@ def damage(  # noqa: PLR0913
     table: t.DamageTableName = "Regular",
     start: Annotated[str, cyclopts.Parameter(help=_START_HELP)] = "",
     incoming: str = "",
+    incoming_rounds: Annotated[int, cyclopts.Parameter(validator=_AT_LEAST_ONE)] = 5,
     runs: int = 10_000,
     seed: int | None = None,
     max_rounds: int = 20,
@@ -62,7 +64,10 @@ def damage(  # noqa: PLR0913
     start
         The starting state; the full grammar is in `--help`.
     incoming
-        Rolls landing every Round, written as for --start.
+        Rolls landing each Round, for --incoming-rounds Rounds, written as for
+        --start.
+    incoming_rounds
+        How many Rounds --incoming lands, from Round 1.
     runs
         How many runs to simulate.
     seed
@@ -86,6 +91,7 @@ def damage(  # noqa: PLR0913
         registry=load_registry(),
         start=parse_start(start, table=table),
         incoming=parse_hits(incoming, table=table),
+        incoming_rounds=incoming_rounds,
         max_rounds=max_rounds,
         resistance=resistance,
         healing=healing,
@@ -100,6 +106,7 @@ def damage_race(  # noqa: PLR0913
     table: t.DamageTableName = "Regular",
     start: Annotated[str, cyclopts.Parameter(help=_START_HELP)] = "",
     incoming: str = "",
+    incoming_rounds: Annotated[int, cyclopts.Parameter(validator=_AT_LEAST_ONE)] = 5,
     runs: int = 10_000,
     seed: int | None = None,
     max_rounds: int = 20,
@@ -120,7 +127,10 @@ def damage_race(  # noqa: PLR0913
     start
         The starting state; the full grammar is in `--help`.
     incoming
-        Rolls landing every Round, written as for --start.
+        Rolls landing each Round, for --incoming-rounds Rounds, written as for
+        --start.
+    incoming_rounds
+        How many Rounds --incoming lands, from Round 1.
     runs
         How many runs to simulate per Unit.
     seed
@@ -148,6 +158,7 @@ def damage_race(  # noqa: PLR0913
             registry=registry,
             start=hits,
             incoming=rolling,
+            incoming_rounds=incoming_rounds,
             max_rounds=max_rounds,
             resistance=resistance,
             healing=healing,
@@ -165,6 +176,7 @@ def damage_army(  # noqa: PLR0913
     table: t.DamageTableName = "Regular",
     start: Annotated[str, cyclopts.Parameter(help=_START_HELP)] = "",
     incoming: str = "",
+    incoming_rounds: Annotated[int, cyclopts.Parameter(validator=_AT_LEAST_ONE)] = 5,
     runs: int = 10_000,
     seed: int | None = None,
     max_rounds: int = 20,
@@ -185,7 +197,10 @@ def damage_army(  # noqa: PLR0913
     start
         The starting state; the full grammar is in `--help`.
     incoming
-        Rolls landing every Round, written as for --start.
+        Rolls landing each Round, for --incoming-rounds Rounds, written as for
+        --start.
+    incoming_rounds
+        How many Rounds --incoming lands, from Round 1.
     runs
         How many runs to simulate per Unit.
     seed
@@ -217,6 +232,7 @@ def damage_army(  # noqa: PLR0913
             registry=registry,
             start=hits,
             incoming=rolling,
+            incoming_rounds=incoming_rounds,
             max_rounds=max_rounds,
             resistance=resistance,
             healing=healing,
