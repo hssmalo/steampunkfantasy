@@ -634,14 +634,13 @@ class _Run:
 
     def incoming(self) -> None:
         """Land this Round's incoming hits, ahead of the Agony Phases."""
-        if self.rounds <= self.scenario.incoming_rounds:
-            self.phase([self.hit(hit) for hit in self.scenario.incoming])
+        inputs = self.scenario.inputs
+        if inputs.incoming_lands(self.rounds):
+            self.phase([self.hit(hit) for hit in inputs.incoming])
 
     def incoming_left(self) -> bool:
         """Whether incoming hits will land in a later Round."""
-        return bool(self.scenario.incoming) and (
-            self.rounds < self.scenario.incoming_rounds
-        )
+        return self.scenario.inputs.incoming_lands(self.rounds + 1)
 
     def healing_1(self) -> None:
         """Healing 1, before Agony 0."""
@@ -790,7 +789,7 @@ def run_once(
     A run stops when the Unit is destroyed, when no Continuing Damage remains
     and no incoming hits are left to land, or at the Scenario's Round cap.
     """
-    start = scenario.start
+    start = scenario.inputs.start
     run = _Run(
         scenario=scenario,
         roller=roller,
@@ -814,7 +813,7 @@ def run_once(
         if not (state.continuing or run.incoming_left()):
             ended_by = "no continuing damage"
             break
-        if run.rounds == scenario.max_rounds:
+        if run.rounds == scenario.inputs.max_rounds:
             break
         run.play_round()
         snapshots.append(state.snapshot())

@@ -11,7 +11,7 @@ from spf.registry import Registry
 from spf.schemas import rules as r
 from spf.schemas.race import RaceConfig
 from spf.sim.dice import Dice
-from spf.sim.scenario import Healer, Scenario, Start
+from spf.sim.scenario import Healer, Inputs, Scenario
 from spf.sim.units import scenario_of, unit_scenario, vocabulary_of
 from tests.conftest import (
     InstallRegistry,
@@ -117,26 +117,26 @@ def test_the_vocabulary_is_every_token_name(registry: Registry) -> None:
 
 
 def test_a_scenario_counts_the_units_models(registry: Registry) -> None:
-    scenario = unit_scenario(_race(), "squad", registry=registry, start=Start())
+    scenario = unit_scenario(_race(), "squad", registry=registry, inputs=Inputs())
     assert (scenario.unit, scenario.models) == ("Squad", 3)
     assert list(scenario.tables) == ["Regular"]
 
 
 def test_resistance_counts_each_source_once(registry: Registry) -> None:
-    scenario = unit_scenario(_race(), "squad", registry=registry, start=Start())
+    scenario = unit_scenario(_race(), "squad", registry=registry, inputs=Inputs())
     assert scenario.resistance["regular"] == [Dice.parse("1")]
     assert scenario.resistance["poison"] == [Dice.parse("d4")]
 
 
 def test_resistance_can_be_turned_off(registry: Registry) -> None:
     scenario = unit_scenario(
-        _race(), "squad", registry=registry, start=Start(), resistance=False
+        _race(), "squad", registry=registry, inputs=Inputs(apply_resistance=False)
     )
     assert scenario.resistance == {}
 
 
 def test_endurance_sums_every_instance(registry: Registry) -> None:
-    scenario = unit_scenario(_race(), "squad", registry=registry, start=Start())
+    scenario = unit_scenario(_race(), "squad", registry=registry, inputs=Inputs())
     assert scenario.endurance == 3
 
 
@@ -148,18 +148,18 @@ def _costed(cost: dict[str, int] | None) -> RaceConfig:
 
 
 def test_a_scenario_carries_the_units_points(registry: Registry) -> None:
-    scenario = unit_scenario(_race(), "squad", registry=registry, start=Start())
+    scenario = unit_scenario(_race(), "squad", registry=registry, inputs=Inputs())
     assert scenario.points == 3
 
 
 def test_points_triple_ip_and_add_the_vpm(registry: Registry) -> None:
     race = _costed({"mp": 2, "cp": 1, "xp": 1, "ip": 1, "vpm": 2})
-    scenario = unit_scenario(race, "squad", registry=registry, start=Start())
+    scenario = unit_scenario(race, "squad", registry=registry, inputs=Inputs())
     assert scenario.points == 9
 
 
 def test_a_unit_with_no_cost_has_no_points(registry: Registry) -> None:
-    scenario = unit_scenario(_costed(None), "squad", registry=registry, start=Start())
+    scenario = unit_scenario(_costed(None), "squad", registry=registry, inputs=Inputs())
     assert scenario.points is None
 
 
@@ -186,7 +186,9 @@ def test_a_scenario_of_an_army_unit_is_named_by_its_nick(registry: Registry) -> 
     army = army.add_unit("squad", nick="Red Squad", race_config=race)
     army = army.add_unit("squad", race_config=race)
     units = army.resolve(race).units
-    names = [scenario_of(unit, registry=registry, start=Start()).unit for unit in units]
+    names = [
+        scenario_of(unit, registry=registry, inputs=Inputs()).unit for unit in units
+    ]
     assert names == ["Red Squad", "Squad"]
 
 
@@ -199,7 +201,7 @@ def test_a_scenario_of_an_army_unit_prices_its_upgrades(registry: Registry) -> N
         race_config=race,
     )
     unit = army.resolve(race).units[0]
-    assert scenario_of(unit, registry=registry, start=Start()).points == 5
+    assert scenario_of(unit, registry=registry, inputs=Inputs()).points == 5
 
 
 def test_an_upgrade_model_keeps_its_slot(registry: Registry) -> None:
@@ -211,7 +213,7 @@ def test_an_upgrade_model_keeps_its_slot(registry: Registry) -> None:
         race_config=race,
     )
     scenario = scenario_of(
-        army.resolve(race).units[0], registry=registry, start=Start()
+        army.resolve(race).units[0], registry=registry, inputs=Inputs()
     )
     assert (scenario.models, scenario.points) == (3, 4)
 
@@ -300,7 +302,7 @@ def _buy(
 
 
 def _scenario(army: ArmyList, race: RaceConfig, registry: Registry) -> Scenario:
-    return scenario_of(army.resolve(race).units[0], registry=registry, start=Start())
+    return scenario_of(army.resolve(race).units[0], registry=registry, inputs=Inputs())
 
 
 def test_resistance_counts_a_model_kind_once(registry: Registry) -> None:
@@ -360,7 +362,7 @@ def _healing(
 
 def _healed(registry: Registry, **unit_fields: object) -> Scenario:
     race = synthetic_race(units={"squad": synthetic_unit(**unit_fields)})
-    return unit_scenario(race, "squad", registry=registry, start=Start())
+    return unit_scenario(race, "squad", registry=registry, inputs=Inputs())
 
 
 def test_a_unit_heal_becomes_a_healer(registry: Registry) -> None:
@@ -390,7 +392,7 @@ def test_model_and_equipment_healing_counts_each_kind_once(registry: Registry) -
             )
         },
     )
-    scenario = unit_scenario(race, "squad", registry=registry, start=Start())
+    scenario = unit_scenario(race, "squad", registry=registry, inputs=Inputs())
     assert scenario.healers == [
         Healer(kind="repair", points=1, phase=2),
         Healer(kind="repair", points=2, phase=1),
@@ -456,6 +458,6 @@ def test_healing_can_be_turned_off(registry: Registry) -> None:
         units={"squad": synthetic_unit(specials={"heal": [_healing("three-ish")]})}
     )
     scenario = unit_scenario(
-        race, "squad", registry=registry, start=Start(), healing=False
+        race, "squad", registry=registry, inputs=Inputs(apply_healing=False)
     )
     assert (scenario.healers, scenario.unplayed_healing) == ([], [])

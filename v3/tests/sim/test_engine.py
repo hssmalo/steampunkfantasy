@@ -1,7 +1,6 @@
 """One simulated run, on synthetic Damage tables, against a scripted die."""
 
 from collections.abc import Mapping
-from dataclasses import replace
 from typing import Literal, cast
 
 import pytest
@@ -10,7 +9,7 @@ from spf.schemas.type_aliases import DamageTable, DamageTableName
 from spf.sim.dice import Dice
 from spf.sim.effects import PlaceToken, Vocabulary
 from spf.sim.engine import FixedPolicy, RunResult, UnitState, run_once
-from spf.sim.scenario import Healer, Hit, Scenario, Start
+from spf.sim.scenario import Healer, Hit, Inputs, Scenario, Start
 from spf.sim.tables import compile_table
 from tests.sim.conftest import ScriptedRoller
 
@@ -43,13 +42,13 @@ def _scenario(  # noqa: PLR0913
     resistance: Mapping[str, str] | None = None,
     endurance: int = 0,
     incoming: list[str] | None = None,
-    incoming_rounds: int | None = None,
+    incoming_rounds: int = Inputs.incoming_rounds,
     max_rounds: int = 20,
     healers: list[Healer] | None = None,
     critical: frozenset[str] = frozenset(),
 ) -> Scenario:
     tables = tables or {"Regular": LADDER}
-    scenario = Scenario(
+    return Scenario(
         unit="Squad",
         models=models,
         tables={
@@ -62,23 +61,23 @@ def _scenario(  # noqa: PLR0913
             )
             for name, rows in tables.items()
         },
-        start=Start(
-            hits=[_hit(hit) for hit in hits or []],
-            tokens=tokens or [],
-            future=future,
+        inputs=Inputs(
+            start=Start(
+                hits=[_hit(hit) for hit in hits or []],
+                tokens=tokens or [],
+                future=future,
+            ),
+            incoming=[_hit(hit) for hit in incoming or []],
+            incoming_rounds=incoming_rounds,
+            max_rounds=max_rounds,
         ),
-        incoming=[_hit(hit) for hit in incoming or []],
         resistance={
             kind: [Dice.parse(dice)] for kind, dice in (resistance or {}).items()
         },
         endurance=endurance,
         healers=healers or [],
         critical=critical,
-        max_rounds=max_rounds,
     )
-    if incoming_rounds is None:
-        return scenario
-    return replace(scenario, incoming_rounds=incoming_rounds)
 
 
 def _hit(spelled: str) -> Hit:

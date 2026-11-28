@@ -63,6 +63,28 @@ class Start:
         return ", ".join(items)
 
 
+@dataclass(frozen=True, kw_only=True)
+class Inputs:
+    """What a run is asked to do to a Unit, apart from the Unit itself.
+
+    `incoming` holds the hits that land in each of Rounds 1..`incoming_rounds`,
+    if any; once they stop, a run ends with the Unit's Continuing Damage.
+    """
+
+    start: Start = field(default_factory=Start)
+    incoming: list[Hit] = field(default_factory=list)
+    incoming_rounds: int = 5
+    max_rounds: int = 20
+    apply_resistance: bool = True
+    """Whether the Unit's resistances apply."""
+    apply_healing: bool = True
+    """Whether the Unit's Healers play."""
+
+    def incoming_lands(self, round_number: int) -> bool:
+        """Tell whether incoming hits land in the given Round."""
+        return bool(self.incoming) and round_number <= self.incoming_rounds
+
+
 type HealingKind = Literal["heal", "repair"]
 """Which Special a Healer plays: `special.heal` or `special.repair`."""
 
@@ -88,9 +110,8 @@ class Scenario:
     """One Unit in isolation, ready to be simulated.
 
     `resistance` is keyed by damage type: `regular`, `psychic`, `fire`, `poison`
-    and `acid`, each kind holding every Instance's strength, which add up.
-    `incoming` holds the hits that land in each of Rounds 1..`incoming_rounds`,
-    if any; once they stop, a run ends with the Unit's Continuing Damage.
+    and `acid`, each kind holding every Instance's strength, which add up; it is
+    empty when `inputs` turns resistance off, as `healers` is for healing.
     `points` is the Unit's Points at its Loadout, `None` when it has no
     Cost.
     `critical` holds the id of every Critical Damage Effect, and
@@ -102,19 +123,12 @@ class Scenario:
     models: int
     points: int | None = None
     tables: Mapping[DamageTableName, CompiledTable]
-    start: Start = field(default_factory=Start)
-    incoming: list[Hit] = field(default_factory=list)
-    incoming_rounds: int = 5
+    inputs: Inputs = field(default_factory=Inputs)
     resistance: Mapping[str, list[Dice]] = field(default_factory=dict)
     endurance: int = 0
     healers: list[Healer] = field(default_factory=list)
     critical: frozenset[str] = frozenset()
     unplayed_healing: list[str] = field(default_factory=list)
-    max_rounds: int = 20
-    resistance_applied: bool = True
-    """Whether `resistance` holds the Unit's resistances, or was left empty."""
-    healing_applied: bool = True
-    """Whether `healers` holds the Unit's Healers, or was left empty."""
 
 
 def _items(text: str) -> list[str]:
