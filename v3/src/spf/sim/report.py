@@ -72,11 +72,15 @@ class DamageReport:
     unplayed_healing: list[str]
     """Heal and Repair Instances the simulator could not play."""
     start: Start
+    """The Scenario's starting state, as the simulator read it."""
     incoming: list[Hit]
+    """The hits landing in each of Rounds 1..`incoming_rounds`."""
     incoming_rounds: int
     max_rounds: int
     resistance_applied: bool
+    """Whether the Unit's resistances were applied, or turned off."""
     healing_applied: bool
+    """Whether the Unit's Healers played, or were turned off."""
 
     @property
     def expected_points_destroyed(self) -> float | None:
