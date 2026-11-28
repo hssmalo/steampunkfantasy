@@ -19,6 +19,7 @@ from spf.frontends.cli.sim import (
     UNPARSED_STYLE,
     damage_table,
     expected_points_text,
+    input_text,
     points_text,
     print_army_report,
     print_report,
@@ -27,7 +28,7 @@ from spf.frontends.cli.sim import (
 from spf.schemas.type_aliases import DamageTable, RaceName
 from spf.sim.effects import Vocabulary
 from spf.sim.report import DamageReport, RoundSummary, simulate
-from spf.sim.scenario import Scenario
+from spf.sim.scenario import Scenario, parse_hits, parse_start
 from spf.sim.tables import CompiledTable, compile_table
 from tests.conftest import (
     InstallRegistry,
@@ -399,3 +400,49 @@ def test_unplayed_healing_is_listed_as_not_simulated(
     assert "Not simulated" in out
     row = _cells(out, "Repair[one per alive drone, self, 2nd Healing]")
     assert row == ["Repair", "—", "Repair[one per alive drone, self, 2nd Healing]", "—"]
+
+
+def test_the_input_line_says_when_nothing_was_put_in() -> None:
+    report = _report("Squad", points=4, p_destroyed=0.5)
+    assert input_text(report) == "Start: none · Incoming: none · Max 20 Rounds"
+
+
+def test_the_input_line_spells_what_the_simulator_read() -> None:
+    scenario = Scenario(
+        unit="Squad",
+        models=1,
+        tables={"Regular": _compiled("1+: Dazed")},
+        start=parse_start("d6, bleed=4, future=2", table="Psychic"),
+        incoming=parse_hits("d6-1", table="Regular"),
+        incoming_rounds=4,
+        max_rounds=6,
+    )
+    assert input_text(simulate(scenario, runs=1, seed=1)) == (
+        "Start: psychic:d6, bleed[4], future=2"
+        " · Incoming: regular:d6-1 in Rounds 1\N{EN DASH}4 · Max 6 Rounds"
+    )
+
+
+@pytest.mark.parametrize(
+    ("incoming_rounds", "max_rounds", "rounds"),
+    [(5, 3, "in Rounds 1\N{EN DASH}3"), (1, 20, "in Round 1"), (3, 1, "in Round 1")],
+)
+def test_the_input_line_names_the_rounds_incoming_will_land(
+    incoming_rounds: int, max_rounds: int, rounds: str
+) -> None:
+    report = replace(
+        _report("Squad", points=4, p_destroyed=0.5),
+        incoming=parse_hits("d6", table="Regular"),
+        incoming_rounds=incoming_rounds,
+        max_rounds=max_rounds,
+    )
+    assert f"Incoming: regular:d6 {rounds} ·" in input_text(report)
+
+
+def test_the_input_line_names_what_was_turned_off() -> None:
+    report = _report("Squad", points=4, p_destroyed=0.5)
+    assert "off" not in input_text(report)
+    resistance_off = replace(report, resistance_applied=False)
+    assert input_text(resistance_off).endswith(" · resistance off")
+    both_off = replace(report, resistance_applied=False, healing_applied=False)
+    assert input_text(both_off).endswith(" · resistance off · healing off")

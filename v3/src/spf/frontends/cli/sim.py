@@ -273,6 +273,25 @@ def _print_heading(first: DamageReport, *, title: str) -> None:
         f" entry table {first.entry}",
         highlight=False,
     )
+    stdout.print(escape(input_text(first)), highlight=False)
+
+
+def input_text(report: DamageReport) -> str:
+    """Spell the input as the simulator read it, under the report's heading."""
+    incoming = ", ".join(str(hit) for hit in report.incoming)
+    if incoming:
+        last = min(report.incoming_rounds, report.max_rounds)
+        incoming += " in Round 1" if last == 1 else f" in Rounds 1\N{EN DASH}{last}"
+    parts = [
+        f"Start: {str(report.start) or 'none'}",
+        f"Incoming: {incoming or 'none'}",
+        f"Max {report.max_rounds} Rounds",
+    ]
+    if not report.resistance_applied:
+        parts.append("resistance off")
+    if not report.healing_applied:
+        parts.append("healing off")
+    return " · ".join(parts)
 
 
 def _unit_lines(
@@ -364,6 +383,7 @@ def print_report(report: DamageReport) -> None:
         f" entry table {report.entry}",
         highlight=False,
     )
+    stdout.print(escape(input_text(report)), highlight=False)
     lost = report.models_lost
     summary = Table("Outcome", "Value", title="Summary", title_justify="left")
     summary.add_row("P(Destroyed)", f"{report.p_destroyed:.1%}")

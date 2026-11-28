@@ -113,6 +113,8 @@ def scenario_of(  # noqa: PLR0913
         critical=_critical(registry),
         unplayed_healing=unplayed,
         max_rounds=max_rounds,
+        resistance_applied=resistance,
+        healing_applied=healing,
         points=None if unit.config.cost is None else unit.cost().to_points(),
     )
 

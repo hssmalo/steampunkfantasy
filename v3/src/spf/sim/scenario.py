@@ -111,6 +111,10 @@ class Scenario:
     critical: frozenset[str] = frozenset()
     unplayed_healing: list[str] = field(default_factory=list)
     max_rounds: int = 20
+    resistance_applied: bool = True
+    """Whether `resistance` holds the Unit's resistances, or was left empty."""
+    healing_applied: bool = True
+    """Whether `healers` holds the Unit's Healers, or was left empty."""
 
 
 def _items(text: str) -> list[str]:
