@@ -58,9 +58,6 @@ a Unit under steady fire for a while: "how much does it take, and what is left
 once the shooting stops?" For fire that never stops, give a large
 `--incoming-rounds`, like 1000: `--max-rounds` still ends the run.
 
-Before `--incoming-rounds` existed, `--incoming` landed in every Round up to
-`--max-rounds`. It now lands in Rounds 1–5 unless told otherwise.
-
 ### Every Unit of a Race at once
 
 `spf sim damage-race RACE` takes the same options and simulates every Unit of
