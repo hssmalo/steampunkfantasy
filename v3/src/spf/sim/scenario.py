@@ -3,6 +3,7 @@
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from itertools import groupby
 from typing import Literal, cast, get_args
 
 from spf.schemas.type_aliases import DamageTableName
@@ -28,6 +29,10 @@ class Hit:
     dice: Dice
     table: DamageTableName = "Regular"
 
+    def __str__(self) -> str:
+        """Spell the hit as `--incoming` reads it, table first."""
+        return f"{self.table.lower()}:{self.dice}"
+
 
 @dataclass(frozen=True, kw_only=True)
 class Start:
@@ -37,6 +42,25 @@ class Start:
     tokens: list[PlaceToken] = field(default_factory=list)
     future: int = 0
     future_crew: int = 0
+
+    def __str__(self) -> str:
+        """Spell the Start in the grammar `--start` reads; empty when it is empty."""
+        items = [str(hit) for hit in self.hits]
+        for token, run in groupby(self.tokens):
+            count = len(list(run))
+            if token.strength is not None:
+                items.extend([f"{token.name}[{token.strength}]"] * count)
+            else:
+                items.append(token.name if count == 1 else f"{token.name}={count}")
+        items.extend(
+            f"{name}={value}"
+            for name, value in [
+                ("future", self.future),
+                ("future_crew", self.future_crew),
+            ]
+            if value
+        )
+        return ", ".join(items)
 
 
 type HealingKind = Literal["heal", "repair"]
