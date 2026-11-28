@@ -65,8 +65,8 @@ class Scenario:
 
     `resistance` is keyed by damage type: `regular`, `psychic`, `fire`, `poison`
     and `acid`, each kind holding every Instance's strength, which add up.
-    `incoming` holds the hits that land every Round, if any; without them a run
-    ends with the Unit's Continuing Damage.
+    `incoming` holds the hits that land in each of Rounds 1..`incoming_rounds`,
+    if any; once they stop, a run ends with the Unit's Continuing Damage.
     `points` is the Unit's Points at its Loadout, `None` when it has no
     Cost.
     `critical` holds the id of every Critical Damage Effect, and
@@ -80,6 +80,7 @@ class Scenario:
     tables: Mapping[DamageTableName, CompiledTable]
     start: Start = field(default_factory=Start)
     incoming: list[Hit] = field(default_factory=list)
+    incoming_rounds: int = 5
     resistance: Mapping[str, list[Dice]] = field(default_factory=dict)
     endurance: int = 0
     healers: list[Healer] = field(default_factory=list)

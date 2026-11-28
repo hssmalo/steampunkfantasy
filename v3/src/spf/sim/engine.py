@@ -285,6 +285,8 @@ class _Run:
     spillover: Counter[str] = field(default_factory=Counter)
     unparsed: Counter[tuple[DamageTableName, str, str]] = field(default_factory=Counter)
     healing: Counter[HealingAction] = field(default_factory=Counter)
+    rounds: int = 0
+    """How many Rounds have started."""
 
     def resisted(self, dice: Dice, table: DamageTableName) -> int:
         """Roll a hit's damage, less the resistance that table's damage meets."""
@@ -632,7 +634,14 @@ class _Run:
 
     def incoming(self) -> None:
         """Land this Round's incoming hits, ahead of the Agony Phases."""
-        self.phase([self.hit(hit) for hit in self.scenario.incoming])
+        if self.rounds <= self.scenario.incoming_rounds:
+            self.phase([self.hit(hit) for hit in self.scenario.incoming])
+
+    def incoming_left(self) -> bool:
+        """Whether incoming hits will land in a later Round."""
+        return bool(self.scenario.incoming) and (
+            self.rounds < self.scenario.incoming_rounds
+        )
 
     def healing_1(self) -> None:
         """Healing 1, before Agony 0."""
@@ -721,6 +730,7 @@ class _Run:
 
         Incoming hits, Healing 1, the Agony Phases, Healing 2, then Aftermath.
         """
+        self.rounds += 1
         phases = [
             self.incoming,
             self.healing_1,
@@ -777,8 +787,8 @@ def run_once(
 ) -> RunResult:
     """Simulate one run of a Scenario: the starting hits, then Rounds.
 
-    A run stops when the Unit is destroyed, when no Continuing Damage remains,
-    or at the Scenario's Round cap.
+    A run stops when the Unit is destroyed, when no Continuing Damage remains
+    and no incoming hits are left to land, or at the Scenario's Round cap.
     """
     start = scenario.start
     run = _Run(
@@ -796,18 +806,16 @@ def run_once(
         run.place(token)
     run.phase([run.hit(hit) for hit in start.hits])
     snapshots = [state.snapshot()]
-    rounds = 0
     ended_by: EndedBy = "max rounds"
     while True:
         if state.destroyed:
             ended_by = "destroyed"
             break
-        if not (state.continuing or scenario.incoming):
+        if not (state.continuing or run.incoming_left()):
             ended_by = "no continuing damage"
             break
-        if rounds == scenario.max_rounds:
+        if run.rounds == scenario.max_rounds:
             break
-        rounds += 1
         run.play_round()
         snapshots.append(state.snapshot())
-    return run.result(rounds=rounds, ended_by=ended_by, snapshots=snapshots)
+    return run.result(rounds=run.rounds, ended_by=ended_by, snapshots=snapshots)
