@@ -8,6 +8,8 @@ description = "A band of bloodthirsty orks that clearly love chaos. About 2m in 
 unit = "champion"
 copy_equipment = true
 
+[units]
+
 [units.ork_infantry]
 race = "ork"
 name = "Ork Infantry"
@@ -52,7 +54,38 @@ notes = [
 [units.ork_infantry.damage_tables.Psychic]
 rows = ["4+: {Shaken:token.shaken}"]
 
-[units]
+[units.clockwork_pet]
+race = "ork"
+name = "Clockwork Pet"
+models = [
+	"clockwork_pet",
+]
+size = "tiny"
+cost.cp = 1
+armor = [3, 3, 3, 3]
+description = '''An are robotic clockwork pet.
+'''
+
+
+[units.clockwork_pet.shaken]
+speed = "still"
+movement_order = ["-", "-", "-"]
+
+[[units.clockwork_pet.specials.immunity]]
+args.feature = "damage_type.poison"
+
+[[units.clockwork_pet.specials.follow]]
+text = "Has same speed as the unit it is sharing a hex with, including flying speeds. If it does not share a hex with any friendly units, it has speed still."
+
+[units.clockwork_pet.orders.movement]
+fast = [["Follow", "Follow", "Follow"]]
+
+[units.clockwork_pet.damage_tables.Regular]
+rows = [
+	"1+: Unit destroyed",
+]
+
+
 
 [units.troll]
 name = "Troll"
@@ -733,6 +766,25 @@ args.N = 3
 [[models.grunt.assault.specials.ork_reroll]]
 args.N = 3
 
+[models.clockwork_pet]
+name = "Clockwork Pet"
+race = "ork"
+equipment_limit = []
+equipment = []
+type = ["Mechanical", "Drone", "Walking"]
+
+[models.clockwork_pet.assault]
+strength = [2, 2, 2, 2]
+strength_die = "6+"
+deflection = [2, 2, 2, 2]
+deflection_die = "-"
+damage = "d6-2"
+ap = 2
+
+[[models.grunt.assault.specials.cunning_assault]]
+args.N = 1
+
+
 [models.elite_ork_infantry]
 name = "Elite Ork Infantry"
 race = "ork"
@@ -1175,6 +1227,30 @@ text = "May load up up to 2 ammo and fire them one at a time"
 still = [["Load(2)", "-"], ["-", "Load(2)"], ["Fire", "-"], ["-", "Fire"]]
 slow = [["Fire", "-"], ["-", "Fire"]]
 
+[equipment.sniper_pistol]
+name = "Sniper Pistol"
+race = "ork"
+cost.cp = 12
+upgrade_all = true
+requires = [["type:Infantry", "type:Cavalry"], ["Hands:1"]]
+
+[[equipment.sniper_pistol.model_specials.to_hit]]
+args.ability = "ability.enhanced_accuracy"
+args.N = 1
+
+[equipment.sniper_pistol.range]
+range = 6
+angle = [true, true, false, false]
+damage = "d6-2"
+ap = 2
+
+[[equipment.sniper_pistol.range.specials.critical]]
+text = "d6 psychic damage. If shot kill/destroy an enemy model, you choose which model that is killed/destroied."
+
+
+
+
+
 [equipment.pyro]
 name = "Pyro"
 race = "ork"
@@ -1446,21 +1522,21 @@ variant = "point_blank"
 args.N = 4
 variant = "normal_range"
 
-[equipment.grenade_extension]
+[equipment.dual_grenade]
 race = "ork"
-name = "Grenade Extension"
+name = "Dual Grenade"
 cost.cp = 8
 requires = [["type:Infantry"], ["Hands:1"]]
 upgrade_all = false
 
-[equipment.grenade_extension.range]
-range = 3
+[equipment.dual_grenade.range]
+range = 6
 angle = [true, true, true, true]
 damage = "N/A"
 ap = "N/A"
 
-[[equipment.grenade_extension.range.specials.cloud]]
-text = "Place {Poison Cloud[4]:hex.poison_cloud} in a hex you attacked with an area attack. Range is increased to 6 if combined with a hand catapult."
+[[equipment.dual_grenade.range.specials.cloud]]
+text = "Place {Poison Cloud[4]:hex.poison_cloud} in a hex you attacked with an area attack or a pyro grenade"
 
 [equipment.big_gun]
 race = "ork"

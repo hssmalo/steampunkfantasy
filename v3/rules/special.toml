@@ -483,6 +483,12 @@ slots = ["unit"]
 effect = "Modifies the chase order"
 #see_also = ["orders.movement.chs"]
 
+
+[special.follow]
+name = "Follow"
+slots = ["unit"]
+effect = "Specifies follow order"
+
 [special.enormous]
 name = "Enormous"
 slots = ["unit"]
