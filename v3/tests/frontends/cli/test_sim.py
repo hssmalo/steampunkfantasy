@@ -8,6 +8,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import cast
 
+import cyclopts
 import pytest
 from rich.text import Text
 
@@ -19,6 +20,7 @@ from spf.frontends.cli.sim import (
     UNPARSED_STYLE,
     damage_table,
     expected_points_text,
+    input_text,
     points_text,
     print_army_report,
     print_report,
@@ -27,7 +29,7 @@ from spf.frontends.cli.sim import (
 from spf.schemas.type_aliases import DamageTable, RaceName
 from spf.sim.effects import Vocabulary
 from spf.sim.report import DamageReport, RoundSummary, simulate
-from spf.sim.scenario import Scenario
+from spf.sim.scenario import Inputs, Scenario, parse_hits, parse_start
 from spf.sim.tables import CompiledTable, compile_table
 from tests.conftest import (
     InstallRegistry,
@@ -73,6 +75,21 @@ def test_attrition_reports_a_live_unit(capsys: pytest.CaptureFixture[str]) -> No
     unit, name = _live_unit()
     _sim(unit, "--incoming", "d6-2", "--runs", "20", "--max-rounds", "3")
     assert name in capsys.readouterr().out
+
+
+def test_incoming_rounds_limit_where_incoming_lands(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    unit, _ = _live_unit()
+    _sim(unit, "--incoming", "d6-2", "--incoming-rounds", "2", "--runs", "20")
+    assert "in Rounds 1\N{EN DASH}2" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("rounds", ["0", "-1"])
+def test_incoming_rounds_must_be_at_least_one(rounds: str) -> None:
+    unit, _ = _live_unit()
+    with pytest.raises(cyclopts.ValidationError):
+        _sim(unit, "--incoming", "d6", "--incoming-rounds", rounds)
 
 
 def test_an_unknown_unit_is_rejected_with_a_suggestion() -> None:
@@ -323,6 +340,18 @@ def test_damage_army_numbers_its_units_and_skips_by_table(
     assert "skipped: Beast" in out
 
 
+def test_damage_army_and_race_take_incoming_rounds(
+    capsys: pytest.CaptureFixture[str], army_on_disk: str
+) -> None:
+    race_name = _live_unit()[0].partition(".")[0]
+    options = ["--incoming", "d6", "--incoming-rounds", "3", "--runs", "3"]
+    expected = "Start: none · Incoming: regular:d6 in Rounds 1\N{EN DASH}3 ·"
+    _sim_army(army_on_disk, *options)
+    assert capsys.readouterr().out.splitlines()[1].startswith(expected)
+    _sim_race(race_name, *options)
+    assert capsys.readouterr().out.splitlines()[1].startswith(expected)
+
+
 def _spy_on_healing(monkeypatch: pytest.MonkeyPatch, builder: str) -> list[bool]:
     """Record, per Scenario `builder` builds, whether it was allowed to heal."""
     could_heal: list[bool] = []
@@ -330,7 +359,7 @@ def _spy_on_healing(monkeypatch: pytest.MonkeyPatch, builder: str) -> list[bool]
 
     def spy(*args: object, **kwargs: object) -> Scenario:
         scenario = build(*args, **kwargs)
-        could_heal.append(bool(scenario.healers) or kwargs.get("healing") is not False)
+        could_heal.append(bool(scenario.healers) or scenario.inputs.apply_healing)
         return scenario
 
     monkeypatch.setattr(sim, builder, spy)
@@ -399,3 +428,49 @@ def test_unplayed_healing_is_listed_as_not_simulated(
     assert "Not simulated" in out
     row = _cells(out, "Repair[one per alive drone, self, 2nd Healing]")
     assert row == ["Repair", "—", "Repair[one per alive drone, self, 2nd Healing]", "—"]
+
+
+def test_the_input_line_says_when_nothing_was_put_in() -> None:
+    assert input_text(Inputs()) == "Start: none · Incoming: none · Max 20 Rounds"
+
+
+def test_the_report_carries_the_input_the_simulator_read() -> None:
+    inputs = Inputs(
+        start=parse_start("d6, bleed=4, future=2", table="Psychic"),
+        incoming=parse_hits("d6-1", table="Regular"),
+        incoming_rounds=4,
+        max_rounds=6,
+    )
+    scenario = Scenario(
+        unit="Squad",
+        models=1,
+        tables={"Regular": _compiled("1+: Dazed")},
+        inputs=inputs,
+    )
+    assert input_text(simulate(scenario, runs=1, seed=1).inputs) == (
+        "Start: psychic:d6, bleed[4], future=2"
+        " · Incoming: regular:d6-1 in Rounds 1\N{EN DASH}4 · Max 6 Rounds"
+    )
+
+
+@pytest.mark.parametrize(
+    ("incoming_rounds", "max_rounds", "rounds"),
+    [(5, 3, "in Rounds 1\N{EN DASH}3"), (1, 20, "in Round 1"), (3, 1, "in Round 1")],
+)
+def test_the_input_line_names_the_rounds_incoming_will_land(
+    incoming_rounds: int, max_rounds: int, rounds: str
+) -> None:
+    inputs = Inputs(
+        incoming=parse_hits("d6", table="Regular"),
+        incoming_rounds=incoming_rounds,
+        max_rounds=max_rounds,
+    )
+    assert f"Incoming: regular:d6 {rounds} ·" in input_text(inputs)
+
+
+def test_the_input_line_names_what_was_turned_off() -> None:
+    assert "off" not in input_text(Inputs())
+    resistance_off = Inputs(apply_resistance=False)
+    assert input_text(resistance_off).endswith(" · resistance off")
+    both_off = Inputs(apply_resistance=False, apply_healing=False)
+    assert input_text(both_off).endswith(" · resistance off · healing off")

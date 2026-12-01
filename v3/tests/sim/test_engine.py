@@ -9,7 +9,7 @@ from spf.schemas.type_aliases import DamageTable, DamageTableName
 from spf.sim.dice import Dice
 from spf.sim.effects import PlaceToken, Vocabulary
 from spf.sim.engine import FixedPolicy, RunResult, UnitState, run_once
-from spf.sim.scenario import Healer, Hit, Scenario, Start
+from spf.sim.scenario import Healer, Hit, Inputs, Scenario, Start
 from spf.sim.tables import compile_table
 from tests.sim.conftest import ScriptedRoller
 
@@ -42,6 +42,7 @@ def _scenario(  # noqa: PLR0913
     resistance: Mapping[str, str] | None = None,
     endurance: int = 0,
     incoming: list[str] | None = None,
+    incoming_rounds: int = Inputs.incoming_rounds,
     max_rounds: int = 20,
     healers: list[Healer] | None = None,
     critical: frozenset[str] = frozenset(),
@@ -60,19 +61,22 @@ def _scenario(  # noqa: PLR0913
             )
             for name, rows in tables.items()
         },
-        start=Start(
-            hits=[_hit(hit) for hit in hits or []],
-            tokens=tokens or [],
-            future=future,
+        inputs=Inputs(
+            start=Start(
+                hits=[_hit(hit) for hit in hits or []],
+                tokens=tokens or [],
+                future=future,
+            ),
+            incoming=[_hit(hit) for hit in incoming or []],
+            incoming_rounds=incoming_rounds,
+            max_rounds=max_rounds,
         ),
-        incoming=[_hit(hit) for hit in incoming or []],
         resistance={
             kind: [Dice.parse(dice)] for kind, dice in (resistance or {}).items()
         },
         endurance=endurance,
         healers=healers or [],
         critical=critical,
-        max_rounds=max_rounds,
     )
 
 
@@ -342,6 +346,39 @@ def test_attrition_lands_incoming_hits_every_round() -> None:
     result = _run(scenario, [(6, 1), (6, 1)])
     assert (result.rounds, result.ended_by) == (2, "max rounds")
     assert [snapshot.future for snapshot in result.snapshots] == [0, 1, 2]
+
+
+def test_incoming_hits_stop_after_their_rounds() -> None:
+    tables: dict[DamageTableName, list[str]] = {"Regular": ["1+: +1 to future damage"]}
+    scenario = _scenario(tables, incoming=["d6"], incoming_rounds=2, max_rounds=5)
+    result = _run(scenario, [(6, 1), (6, 1)])
+    assert result.table_rolls["Regular"] == 2
+    assert (result.rounds, result.ended_by) == (2, "no continuing damage")
+
+
+def test_continuing_damage_outlasts_the_incoming_rounds() -> None:
+    tables: dict[DamageTableName, list[str]] = {
+        "Regular": ["1-2: Bleed[4]", "3+: Dazed"]
+    }
+    scenario = _scenario(tables, incoming=["d6"], incoming_rounds=1)
+    # Round 1: the hit places a Bleed. Rounds 2 and 3 roll only for the Bleed.
+    result = _run(scenario, [(6, 1), (4, 3), (4, 4), (4, 1)])
+    assert result.table_rolls["Regular"] == 3
+    assert (result.rounds, result.ended_by) == (3, "no continuing damage")
+
+
+def test_incoming_hits_land_for_five_rounds_by_default() -> None:
+    tables: dict[DamageTableName, list[str]] = {"Regular": ["1+: Dazed"]}
+    scenario = _scenario(tables, incoming=["d6"], max_rounds=10)
+    result = _run(scenario, [(6, 1)] * 5)
+    assert (result.rounds, result.ended_by) == (5, "no continuing damage")
+
+
+def test_the_round_cap_cuts_the_incoming_rounds_short() -> None:
+    tables: dict[DamageTableName, list[str]] = {"Regular": ["1+: Dazed"]}
+    scenario = _scenario(tables, incoming=["d6"], incoming_rounds=8, max_rounds=3)
+    result = _run(scenario, [(6, 1)] * 3)
+    assert (result.rounds, result.ended_by) == (3, "max rounds")
 
 
 def test_incoming_hits_land_before_the_agony_phases() -> None:

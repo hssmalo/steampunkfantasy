@@ -18,11 +18,12 @@ from spf.registry import load_registry
 from spf.schemas import type_aliases as t
 from spf.schemas.race import RaceConfig
 from spf.sim.report import DamageReport, RoundSummary, simulate
-from spf.sim.scenario import GRAMMAR, Scenario, parse_hits, parse_start
+from spf.sim.scenario import GRAMMAR, Inputs, Scenario, parse_hits, parse_start
 from spf.sim.tables import CompiledTable
 from spf.sim.units import scenario_of, unit_scenario
 
 _START_HELP = f"The starting state. {GRAMMAR}"
+_AT_LEAST_ONE = cyclopts.validators.Number(gte=1)
 _STRENGTH = re.compile(r"(?P<name>.+)\[(?P<strength>\d+)\]")
 UNPARSED_STYLE = "bold red"
 """How Damage table text the simulator does not play is colored."""
@@ -45,6 +46,7 @@ def damage(  # noqa: PLR0913
     table: t.DamageTableName = "Regular",
     start: Annotated[str, cyclopts.Parameter(help=_START_HELP)] = "",
     incoming: str = "",
+    incoming_rounds: Annotated[int, cyclopts.Parameter(validator=_AT_LEAST_ONE)] = 5,
     runs: int = 10_000,
     seed: int | None = None,
     max_rounds: int = 20,
@@ -62,7 +64,10 @@ def damage(  # noqa: PLR0913
     start
         The starting state; the full grammar is in `--help`.
     incoming
-        Rolls landing every Round, written as for --start.
+        Rolls landing each Round, for --incoming-rounds Rounds, written as for
+        --start.
+    incoming_rounds
+        How many Rounds --incoming lands, from Round 1.
     runs
         How many runs to simulate.
     seed
@@ -80,16 +85,16 @@ def damage(  # noqa: PLR0913
     unit_key = resolve_or_raise(
         unit_key, race.units, noun="unit", see=f"spf race units {race_name}"
     )
-    scenario = unit_scenario(
-        race,
-        unit_key,
-        registry=load_registry(),
-        start=parse_start(start, table=table),
-        incoming=parse_hits(incoming, table=table),
+    inputs = _inputs(
+        table=table,
+        start=start,
+        incoming=incoming,
+        incoming_rounds=incoming_rounds,
         max_rounds=max_rounds,
         resistance=resistance,
         healing=healing,
     )
+    scenario = unit_scenario(race, unit_key, registry=load_registry(), inputs=inputs)
     print_tables(scenario, entry=table)
     print_report(simulate(scenario, runs=runs, seed=seed, entry=table))
 
@@ -100,6 +105,7 @@ def damage_race(  # noqa: PLR0913
     table: t.DamageTableName = "Regular",
     start: Annotated[str, cyclopts.Parameter(help=_START_HELP)] = "",
     incoming: str = "",
+    incoming_rounds: Annotated[int, cyclopts.Parameter(validator=_AT_LEAST_ONE)] = 5,
     runs: int = 10_000,
     seed: int | None = None,
     max_rounds: int = 20,
@@ -120,7 +126,10 @@ def damage_race(  # noqa: PLR0913
     start
         The starting state; the full grammar is in `--help`.
     incoming
-        Rolls landing every Round, written as for --start.
+        Rolls landing each Round, for --incoming-rounds Rounds, written as for
+        --start.
+    incoming_rounds
+        How many Rounds --incoming lands, from Round 1.
     runs
         How many runs to simulate per Unit.
     seed
@@ -135,23 +144,22 @@ def damage_race(  # noqa: PLR0913
     """
     race = _race(race_name)
     registry = load_registry()
-    hits, rolling = parse_start(start, table=table), parse_hits(incoming, table=table)
+    inputs = _inputs(
+        table=table,
+        start=start,
+        incoming=incoming,
+        incoming_rounds=incoming_rounds,
+        max_rounds=max_rounds,
+        resistance=resistance,
+        healing=healing,
+    )
     reports: list[DamageReport] = []
     skipped: list[str] = []
     for unit_key, config in race.units.items():
         if table not in config.damage_tables:
             skipped.append(config.name)
             continue
-        scenario = unit_scenario(
-            race,
-            unit_key,
-            registry=registry,
-            start=hits,
-            incoming=rolling,
-            max_rounds=max_rounds,
-            resistance=resistance,
-            healing=healing,
-        )
+        scenario = unit_scenario(race, unit_key, registry=registry, inputs=inputs)
         reports.append(simulate(scenario, runs=runs, seed=seed, entry=table))
         seed = reports[-1].seed
     print_race_report(reports, race=race_name)
@@ -165,6 +173,7 @@ def damage_army(  # noqa: PLR0913
     table: t.DamageTableName = "Regular",
     start: Annotated[str, cyclopts.Parameter(help=_START_HELP)] = "",
     incoming: str = "",
+    incoming_rounds: Annotated[int, cyclopts.Parameter(validator=_AT_LEAST_ONE)] = 5,
     runs: int = 10_000,
     seed: int | None = None,
     max_rounds: int = 20,
@@ -185,7 +194,10 @@ def damage_army(  # noqa: PLR0913
     start
         The starting state; the full grammar is in `--help`.
     incoming
-        Rolls landing every Round, written as for --start.
+        Rolls landing each Round, for --incoming-rounds Rounds, written as for
+        --start.
+    incoming_rounds
+        How many Rounds --incoming lands, from Round 1.
     runs
         How many runs to simulate per Unit.
     seed
@@ -204,7 +216,15 @@ def damage_army(  # noqa: PLR0913
         stderr.print(f"[red]Error:[/] {err}")
         raise SystemExit(1) from None
     registry = load_registry()
-    hits, rolling = parse_start(start, table=table), parse_hits(incoming, table=table)
+    inputs = _inputs(
+        table=table,
+        start=start,
+        incoming=incoming,
+        incoming_rounds=incoming_rounds,
+        max_rounds=max_rounds,
+        resistance=resistance,
+        healing=healing,
+    )
     reports: list[DamageReport] = []
     positions: list[int] = []
     skipped: list[str] = []
@@ -212,15 +232,7 @@ def damage_army(  # noqa: PLR0913
         if table not in unit.config.damage_tables:
             skipped.append(unit.display_name)
             continue
-        scenario = scenario_of(
-            unit,
-            registry=registry,
-            start=hits,
-            incoming=rolling,
-            max_rounds=max_rounds,
-            resistance=resistance,
-            healing=healing,
-        )
+        scenario = scenario_of(unit, registry=registry, inputs=inputs)
         reports.append(simulate(scenario, runs=runs, seed=seed, entry=table))
         positions.append(position)
         seed = reports[-1].seed
@@ -228,6 +240,27 @@ def damage_army(  # noqa: PLR0913
     print_army_report(reports, title=f"{army.nick} ({race})", positions=positions)
     if skipped:
         stdout.print(f"No {table} damage table, skipped: {escape(', '.join(skipped))}")
+
+
+def _inputs(  # noqa: PLR0913  one parameter per option the commands share
+    *,
+    table: t.DamageTableName,
+    start: str,
+    incoming: str,
+    incoming_rounds: int,
+    max_rounds: int,
+    resistance: bool,
+    healing: bool,
+) -> Inputs:
+    """Read the options every simulator command shares, bare rolls on `table`."""
+    return Inputs(
+        start=parse_start(start, table=table),
+        incoming=parse_hits(incoming, table=table),
+        incoming_rounds=incoming_rounds,
+        max_rounds=max_rounds,
+        apply_resistance=resistance,
+        apply_healing=healing,
+    )
 
 
 def _race(name: str) -> RaceConfig:
@@ -273,6 +306,25 @@ def _print_heading(first: DamageReport, *, title: str) -> None:
         f" entry table {first.entry}",
         highlight=False,
     )
+    stdout.print(escape(input_text(first.inputs)), highlight=False)
+
+
+def input_text(inputs: Inputs) -> str:
+    """Spell the input as the simulator read it, under the report's heading."""
+    incoming = ", ".join(str(hit) for hit in inputs.incoming)
+    if incoming:
+        last = min(inputs.incoming_rounds, inputs.max_rounds)
+        incoming += " in Round 1" if last == 1 else f" in Rounds 1\N{EN DASH}{last}"
+    parts = [
+        f"Start: {str(inputs.start) or 'none'}",
+        f"Incoming: {incoming or 'none'}",
+        f"Max {inputs.max_rounds} Rounds",
+    ]
+    if not inputs.apply_resistance:
+        parts.append("resistance off")
+    if not inputs.apply_healing:
+        parts.append("healing off")
+    return " · ".join(parts)
 
 
 def _unit_lines(
@@ -364,6 +416,7 @@ def print_report(report: DamageReport) -> None:
         f" entry table {report.entry}",
         highlight=False,
     )
+    stdout.print(escape(input_text(report.inputs)), highlight=False)
     lost = report.models_lost
     summary = Table("Outcome", "Value", title="Summary", title_justify="left")
     summary.add_row("P(Destroyed)", f"{report.p_destroyed:.1%}")

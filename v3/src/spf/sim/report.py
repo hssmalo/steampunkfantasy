@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from spf.schemas.type_aliases import DamageTableName
 from spf.sim.dice import RandomRoller
 from spf.sim.engine import EndedBy, RunResult, Snapshot, run_once
-from spf.sim.scenario import Scenario
+from spf.sim.scenario import Inputs, Scenario
 
 _SEED_BOUND = 2**31
 _P90 = 0.9
@@ -71,6 +71,8 @@ class DamageReport:
     """How often each Heal or Repair action was taken, the most common first."""
     unplayed_healing: list[str]
     """Heal and Repair Instances the simulator could not play."""
+    inputs: Inputs
+    """What the runs were asked to do to the Unit, as the simulator read it."""
 
     @property
     def expected_points_destroyed(self) -> float | None:
@@ -175,4 +177,5 @@ def simulate(
         ],
         healing={str(action): count for action, count in healing.most_common()},
         unplayed_healing=list(scenario.unplayed_healing),
+        inputs=scenario.inputs,
     )
