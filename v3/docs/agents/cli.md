@@ -94,7 +94,8 @@ it — currently image alone.
 
 A Monte Carlo balancing aid: how a Damage table plays out on one Unit over time.
 `--start` gives a starting state, and the run plays Agony Phases until
-Continuing Damage ends; `--incoming` adds hits landing every Round. `--help`
+Continuing Damage ends; `--incoming` adds hits landing in each of the first
+`--incoming-rounds` Rounds (default 5). `--help`
 documents the grammar both take. What a run does, Round by Round, is explained
 in [`docs/damage_simulator.md`](../damage_simulator.md).
 
@@ -102,8 +103,8 @@ in [`docs/damage_simulator.md`](../damage_simulator.md).
 # One landed d6, a Bleed[4] and +2 Future Damage
 uv run spf sim damage dwarf.dwarf_infantry --start "d6, bleed=4, future=2"
 
-# A d6-2 lands every Round, for at most 6 Rounds
-uv run spf sim damage ogre.main_engine --incoming "d6-2" --max-rounds 6
+# A d6-2 lands in each of 6 Rounds, and the run stops after Round 6
+uv run spf sim damage ogre.main_engine --incoming "d6-2" --incoming-rounds 6 --max-rounds 6
 
 # Reproduce a report, or compare without resistance
 uv run spf sim damage dwarf.dwarf_infantry --start d6 --seed 7 --no-resistance

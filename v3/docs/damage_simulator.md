@@ -50,10 +50,13 @@ Aftermath, but it does do one thing (see
 | You give | The simulator plays | A run ends when |
 |---|---|---|
 | `--start` only | The starting state, then Rounds of Continuing Damage | The Unit is destroyed, **or** no Continuing Damage Token is left, **or** `--max-rounds` is reached |
-| `--start` and/or `--incoming` | The same, plus the `--incoming` hits landing at the start of every Round | The Unit is destroyed, **or** `--max-rounds` is reached |
+| `--incoming`, during its Rounds | The same, plus the `--incoming` hits landing at the start of each of the first `--incoming-rounds` Rounds (default 5) | The Unit is destroyed, **or** `--max-rounds` is reached |
+| `--incoming`, after its Rounds | Rounds of Continuing Damage, as for `--start` only | The Unit is destroyed, **or** no Continuing Damage Token is left, **or** `--max-rounds` is reached |
 
 The first answers "what does this hit do to the Unit, all told?" The second is
-a Unit under steady fire: "how long does it last?"
+a Unit under steady fire for a while: "how much does it take, and what is left
+once the shooting stops?" For fire that never stops, give a large
+`--incoming-rounds`, like 1000: `--max-rounds` still ends the run.
 
 ### Every Unit of a Race at once
 
@@ -111,7 +114,7 @@ Every Round runs these steps in order. They follow the end of a Round in
 
 | Step | What happens |
 |---|---|
-| **Incoming** | The `--incoming` rolls land on the Unit together and resolve as one Phase, like the starting rolls. |
+| **Incoming** | In Rounds 1..N, where N is `--incoming-rounds`, the `--incoming` rolls land on the Unit together and resolve as one Phase, like the starting rolls. |
 | **Healing 1** | Each Heal and Repair Instance of the 1st Healing Phase spends its points (see [Healing and repair](#healing-and-repair)). |
 | **Agony 0: Terror and Acid** | Each Terror Token counts one spillover event (Terror on friendly Units). Then each Acid Token rolls a d8 on the acid table, less acid resistance (see below). |
 | **Agony 1: Minor Acid** | Each Minor Acid rolls a d6, less acid resistance. On 3+ the Unit gains +1 Future Damage and the Minor Acid stays; otherwise the Minor Acid is removed. |
@@ -354,6 +357,16 @@ Every report prints the **seed** and the **number of runs**. Rerun with the
 same `--seed` to get exactly the same report. Without `--seed`, a fresh one is
 chosen and printed.
 
+The line under that heading spells the input as the simulator read it, which
+may differ from how it was typed: a bare roll names its table, and `bleed=4`
+shows as `bleed[4]`. It names the Rounds incoming hits land in, the Round cap,
+and whether resistance or healing was turned off:
+
+```text
+Dwarf Infantry — 10000 runs, seed 7, entry table Regular
+Start: regular:d6, bleed[4], future=2 · Incoming: regular:d6 in Rounds 1–5 · Max 20 Rounds
+```
+
 | Section | What it shows |
 |---|---|
 | **The Unit's Damage tables** | Printed first, the chosen table on top, each with its notes underneath. Text the parser skipped is colored red, so you see exactly which parts of a row are left out |
@@ -384,15 +397,18 @@ Both take a comma-separated list:
 | `fire=2`, `acid=1`, `minor_acid=1` | That many Tokens (`--start` only) |
 | `shaken`, `crippled_crew` | One Token (`--start` only) |
 
-Other options: `--runs` (default 10 000), `--seed`, `--max-rounds` (default
-20), `--no-resistance`, `--no-healing`.
+Other options: `--incoming-rounds` (default 5), `--runs` (default 10 000),
+`--seed`, `--max-rounds` (default 20), `--no-resistance`, `--no-healing`.
 
 ```console
 # How bad is a Bleed[6] with +2 Future Damage, after a hit?
 uv run spf sim damage dwarf.dwarf_infantry --start "d6, bleed=6, future=2"
 
 # A vehicle under steady fire, hit by regular and psychic damage every Round
-uv run spf sim damage ogre.main_engine --incoming "d6, psychic:d6" --max-rounds 6
+uv run spf sim damage ogre.main_engine --incoming "d6, psychic:d6" --incoming-rounds 6 --max-rounds 6
+
+# Three Rounds of fire, then whatever Continuing Damage it left plays out
+uv run spf sim damage dwarf.dwarf_infantry --incoming d6 --incoming-rounds 3
 
 # The same starting hit, with and without resistance
 uv run spf sim damage ork.troll --start "d8, poison=8" --seed 1

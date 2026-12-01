@@ -13,7 +13,7 @@ from spf.schemas.rules import TokenRuleConfig
 from spf.schemas.special import Specials
 from spf.sim.dice import Dice
 from spf.sim.effects import Vocabulary
-from spf.sim.scenario import Healer, HealingKind, HealingPhase, Hit, Scenario, Start
+from spf.sim.scenario import Healer, HealingKind, HealingPhase, Inputs, Scenario
 from spf.sim.tables import compile_table
 
 _RESISTANCE_TYPE = "resistance_type."
@@ -44,41 +44,16 @@ def _critical(registry: Registry) -> frozenset[str]:
     )
 
 
-def unit_scenario(  # noqa: PLR0913
-    race: RaceConfig,
-    unit: str,
-    *,
-    registry: Registry,
-    start: Start,
-    incoming: list[Hit] | None = None,
-    max_rounds: int = 20,
-    resistance: bool = True,
-    healing: bool = True,
+def unit_scenario(
+    race: RaceConfig, unit: str, *, registry: Registry, inputs: Inputs
 ) -> Scenario:
     """Build the Scenario for one catalogue Unit at its default Loadout."""
     army = ArmyList(race=next(iter(race.races)), nick="", units=[])
     resolved = army.add_unit(unit, race_config=race).resolve(race).units[0]
-    return scenario_of(
-        resolved,
-        registry=registry,
-        start=start,
-        incoming=incoming,
-        max_rounds=max_rounds,
-        resistance=resistance,
-        healing=healing,
-    )
+    return scenario_of(resolved, registry=registry, inputs=inputs)
 
 
-def scenario_of(  # noqa: PLR0913
-    unit: Unit,
-    *,
-    registry: Registry,
-    start: Start,
-    incoming: list[Hit] | None = None,
-    max_rounds: int = 20,
-    resistance: bool = True,
-    healing: bool = True,
-) -> Scenario:
+def scenario_of(unit: Unit, *, registry: Registry, inputs: Inputs) -> Scenario:
     """Build the Scenario for a resolved Unit at whatever Loadout it carries.
 
     Resistance, Endurance, Heal and Repair are read from the Unit-level
@@ -88,12 +63,12 @@ def scenario_of(  # noqa: PLR0913
     chain = merge_specials(*_resistance_contributors(unit))
     vocabulary = vocabulary_of(registry)
     resistances: defaultdict[str, list[Dice]] = defaultdict(list)
-    for instance in chain.get("resistance", []) if resistance else []:
+    for instance in chain.get("resistance", []) if inputs.apply_resistance else []:
         version, strength = instance.args.get("version"), instance.args.get("N")
         if isinstance(version, str) and strength is not None:
             kind = version.removeprefix(_RESISTANCE_TYPE)
             resistances[kind].append(Dice.parse(str(strength)))
-    healers, unplayed = _healers(chain) if healing else ([], [])
+    healers, unplayed = _healers(chain) if inputs.apply_healing else ([], [])
     return Scenario(
         unit=unit.display_name,
         models=len(unit.models),
@@ -101,14 +76,12 @@ def scenario_of(  # noqa: PLR0913
             name: compile_table(name, table, vocabulary=vocabulary)
             for name, table in unit.config.damage_tables.items()
         },
-        start=start,
-        incoming=incoming or [],
+        inputs=inputs,
         resistance=dict(resistances),
         endurance=_endurance(unit),
         healers=healers,
         critical=_critical(registry),
         unplayed_healing=unplayed,
-        max_rounds=max_rounds,
         points=None if unit.config.cost is None else unit.cost().to_points(),
     )
 

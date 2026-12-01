@@ -11,7 +11,7 @@ from spf.schemas.type_aliases import DamageTable, DamageTableName
 from spf.sim.dice import Dice
 from spf.sim.effects import PlaceToken, Vocabulary
 from spf.sim.report import simulate
-from spf.sim.scenario import Healer, Hit, Scenario, Start
+from spf.sim.scenario import Healer, Hit, Inputs, Scenario, Start
 from spf.sim.tables import compile_table
 
 VOCABULARY = Vocabulary(tokens={"dazed": "dazed", "bleed": "bleed"})
@@ -35,8 +35,10 @@ def _scenario(
             )
             for name, rows in tables.items()
         },
-        start=Start(hits=[Hit(dice=Dice.parse("d6"))] * hits, tokens=tokens or []),
-        max_rounds=max_rounds,
+        inputs=Inputs(
+            start=Start(hits=[Hit(dice=Dice.parse("d6"))] * hits, tokens=tokens or []),
+            max_rounds=max_rounds,
+        ),
     )
 
 

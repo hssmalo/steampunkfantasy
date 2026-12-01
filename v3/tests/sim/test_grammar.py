@@ -54,3 +54,19 @@ def test_nonsense_is_rejected(text: str) -> None:
 def test_incoming_takes_only_rolls() -> None:
     with pytest.raises(ValueError, match="--incoming"):
         parse_hits("bleed=4", table="Regular")
+
+
+def test_a_start_spells_back_what_was_read() -> None:
+    start = parse_start(
+        "d6, psychic:d4-1, bleed=4, fire=2, shaken, future=2", table="Regular"
+    )
+    assert str(start) == "regular:d6, psychic:d4-1, bleed[4], fire=2, shaken, future=2"
+
+
+def test_a_bare_roll_spells_its_chosen_table() -> None:
+    assert str(parse_start("d6", table="Psychic")) == "psychic:d6"
+    assert [str(hit) for hit in parse_hits("d6", table="Psychic")] == ["psychic:d6"]
+
+
+def test_an_empty_start_spells_nothing() -> None:
+    assert not str(Start())
