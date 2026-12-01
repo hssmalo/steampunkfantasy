@@ -1522,22 +1522,6 @@ variant = "point_blank"
 args.N = 4
 variant = "normal_range"
 
-[equipment.dual_grenade]
-race = "ork"
-name = "Dual Grenade"
-cost.cp = 8
-requires = [["type:Infantry"], ["Hands:1"]]
-upgrade_all = false
-
-[equipment.dual_grenade.range]
-range = 6
-angle = [true, true, true, true]
-damage = "N/A"
-ap = "N/A"
-
-[[equipment.dual_grenade.range.specials.cloud]]
-text = "Place {Poison Cloud[4]:hex.poison_cloud} in a hex you attacked with an area attack or a pyro grenade"
-
 [equipment.big_gun]
 race = "ork"
 name = "Big Gun"
