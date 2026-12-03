@@ -5,7 +5,9 @@ name = "Goblin"
 description = "Goblin are small humanoid creatures, about 1m in height. Sneaky infantry, viewed as somewhat primitive but has proven to have done some surprisingly well done engineering jobs."
 
 [spawns.tiny_snake]
-unit = "tiny_snake"
+unit = "goblin_infantry"
+model = "snake_tamer"
+
 
 [units]
 
@@ -123,8 +125,9 @@ slow = [["360°", "F", "360°"], ["360°", "B", "-"], ["360°", "Chs", "-"]]
 
 [units.giant_snake_cavalry.damage_tables.Regular]
 rows = [
-	"1-6: Bleed[8]",
-	"7-8: +1 to future damage, Bleed[8]",
+	"1-4: Bleed[6]",
+	"5-7: Bleed[8]",
+	"8: +1 to future damage, Bleed[8]",
 	"9+: Unit destroyed",
 ]
 notes = [
@@ -141,31 +144,20 @@ rows = [
 [units.tiny_snake]
 race = "goblin"
 name = "Tiny Snake"
-models = ["tiny_snake"]
+models = ["tiny_snake", "tiny_snake"]
 size = "tiny"
 cost.vpm = 2
 
-description = "A tiny snakes hiding in the grass, ready to bite anyone that comes too close"
+description = "Two tiny snakes hiding in the grass, ready to bite anyone that comes too close"
 
 [units.tiny_snake.shaken]
 speed = "slow"
 movement_order = ["-", "-", "Flee"]
 
-[[units.tiny_snake.specials.movement]]
-text = "If this unit is hidden and any enemy in any movement phase is within range 2 of this unit, it revealse it self and assault the enemy in that hex. If there are multiple hexes with enemies in, you choose which one to assault. Also note, this unit only has follow as possible movement order. If this unit does not share any hex with any friendly unit, or does reveal itself, it stays still."
-
-[[units.tiny_snake.specials.hidden]]
-variant = "start_with_token"
-
 [[units.tiny_snake.specials.no_surviving_vp]]
 
-[[units.tiny_snake.specials.terror]]
-args.N = 1
-args.M = 4
-text = "Do not have terror while hidden"
-
 [units.tiny_snake.orders.movement]
-slow = [["Follow", "Follow",  "Follow"]]
+slow = [["(Follow)", "(Follow)",  "Follow/Chs"]]
 
 [units.tiny_snake.damage_tables.Regular]
 rows = [
@@ -635,7 +627,7 @@ equipment = []
 type = ["Bio", "Monster", "Walking"]
 
 [models.tiny_snake.assault]
-strength = [4, 1, 1, 1]
+strength = [3, 1, 1, 1]
 strength_die = "6+"
 deflection = [0, 0, 0, 0]
 deflection_die = "6+"
@@ -646,9 +638,6 @@ ap = 0
 args.version = "token.poison"
 args.N = 6
 args.M = 1
-
-[[models.tiny_snake.assault.specials.boost]]
-text = "If you have reveal bonuses in assault, in addition to regular reveal bonuses, the enemy may not use assault deflection to remove hits from this unit. In addition each assault hit counts as 2 assault deflection."
 
 [models.bipedal_mech]
 name = "Bipedal Mech"
@@ -785,7 +774,7 @@ args.N = 4
 args.M = 2
 
 [[models.snake_tamer.unit_specials.spawn]]
-text = "tiny_snake:If there are no friendly units sharing the hex with you in gunnery phase 1, place a (hidden) tiny snake in your hex. In addition, if there are less than 2 tiny snakes within range 2, place one tiny snake in an empty hex adjent to you."
+text = "tiny_snake:If there are no friendly units sharing the hex with you in gunnery phase 1, place a tiny snake unit in your hex. In addition, if there are less than 2 tiny snakes within range 2, place one tiny snake unit in an empty hex adjent to you."
 
 [[models.snake_tamer.assault.specials.cunning_assault]]
 args.N = 1
@@ -830,7 +819,7 @@ args.N = 2
 name = "Seeker Assassin Arrows"
 race = "goblin"
 requires = [["Special Arrows:1"], ["type:Infantry"]]
-cost.cp = 16
+cost.cp = 24
 upgrade_all = true
 
 [[equipment.seeker_assassin_arrows.model_specials.to_hit]]
@@ -847,27 +836,6 @@ ap = 1
 args.N = 1
 
 [[equipment.seeker_assassin_arrows.range.specials.range_extra_damage]]
-args.version = "token.poison"
-args.N = 12
-
-[equipment.seeker_assassin_arrows_free]
-name = "Seeker Assassin Arrows"
-race = "goblin"
-
-[[equipment.seeker_assassin_arrows_free.model_specials.to_hit]]
-args.ability = "ability.excellent_shot"
-variant = "when_firing_seeker_arrow"
-
-[equipment.seeker_assassin_arrows_free.range]
-range = 4
-angle = [true, true, true, true]
-damage = "d4-2"
-ap = 1
-
-[[equipment.seeker_assassin_arrows_free.range.specials.limited_ammo]]
-args.N = 1
-
-[[equipment.seeker_assassin_arrows_free.range.specials.range_extra_damage]]
 args.version = "token.poison"
 args.N = 12
 
@@ -929,8 +897,6 @@ variant = "always_loaded"
 args.version = "token.poison"
 args.N = 4
 
-[[equipment.poison_bow.range.specials.bonus]]
-variant = "crew_damage_on_acid"
 
 [equipment.poison_bow_free]
 name = "Poison Bow"
@@ -948,9 +914,6 @@ variant = "always_loaded"
 [[equipment.poison_bow_free.range.specials.range_extra_damage]]
 args.version = "token.poison"
 args.N = 4
-
-[[equipment.poison_bow_free.range.specials.bonus]]
-variant = "crew_damage_on_acid"
 
 [equipment.hallucinating_poison_spit]
 name = "Hallucinating Poison Spit"

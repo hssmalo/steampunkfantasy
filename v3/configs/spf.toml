@@ -75,6 +75,7 @@ order_names = [
     "Help",
     "Hide",
     "L/R",
+    "Follow/Chs",
     "Lay Trap",
     "Load",
     "Load Unstable",

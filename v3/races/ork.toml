@@ -5,7 +5,8 @@ name = "Ork"
 description = "A band of bloodthirsty orks that clearly love chaos. About 2m in height."
 
 [spawns.ork_champion]
-unit = "champion"
+unit = "ork_infantry"
+model = "elite_ork_infantry"
 copy_equipment = true
 
 [units]
