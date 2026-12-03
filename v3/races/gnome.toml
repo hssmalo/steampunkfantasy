@@ -7,9 +7,8 @@ description = "Gnome with a mohawk and lots of gadgets. Gnomes are about 1.5m in
 [spawns.mechanical_rat]
 unit = "mechanical_rat"
 
-[spawns.assault_bots]
-unit = "gnome_infantry"
-equipment = ["assault_bot_mortar"]
+[spawns.assault_bot]
+unit = "assault_bots"
 
 [units]
 
@@ -1254,7 +1253,7 @@ ap = 0
 args.damage_type = "damage_type.regular"
 
 [[equipment.assault_bot_mortar.range.specials.spawn]]
-text = "assault_bots: Place an assault bot with number of models equal to the number of models firing this weapon (from this unit) in an empty hex within range 4 (note, you do not need line of sight to the hex). Requires to be loaded to be used, just as a normal weapon."
+text = "assault_bot: Place an assault bot with number of models equal to the number of models firing this weapon (from this unit) in an empty hex within range 4 (note, you do not need line of sight to the hex). Requires to be loaded to be used, just as a normal weapon."
 
 [equipment.assault_bot_mortar_vehicle]
 race = "gnome"
@@ -1270,7 +1269,7 @@ ap = 0
 args.damage_type = "damage_type.regular"
 
 [[equipment.assault_bot_mortar_vehicle.range.specials.spawn]]
-text = "assault_bots: When firing, place an assault bot with 4 models in an empty hex within range 4. Requires to be loaded to be used, just as a normal weapon."
+text = "assault_bot: When firing, place an assault bot with 4 models in an empty hex within range 4. Requires to be loaded to be used, just as a normal weapon."
 
 [equipment.assault_bot_dropper]
 race = "gnome"
@@ -1283,7 +1282,7 @@ requires = [["type:Helicopter"], ["Helicopter Drop:1"]]
 args.damage_type = "damage_type.regular"
 
 [[equipment.assault_bot_dropper.unit_specials.spawn]]
-text = "assault_bots: When firing, place three assault bot units with 4 models in an empty hex within range 1 (max 2 in same hex). Requires to be loaded to be used, just as a normal weapon."
+text = "assault_bot: When firing, place three assault bot units with 4 models in an empty hex within range 1 (max 2 in same hex). Requires to be loaded to be used, just as a normal weapon."
 
 [[equipment.assault_bot_dropper.unit_specials.reload]]
 text = "Limited Ammo[3]"

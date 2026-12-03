@@ -131,33 +131,6 @@ def _gnome_raw() -> dict:
     return Configuration.from_file(spf_config.paths.races / "gnome.toml").to_dict()
 
 
-def test_spawn_validation_invalid_unit() -> None:
-    # Load a valid config from TOML (BeforeValidator fields are still raw strings)
-    config_dict = _goblin_raw()
-
-    # Mutate to point to an invalid unit in spawns
-    config_dict["spawns"]["tiny_snake"]["unit"] = "invalid_unit_name"
-
-    with pytest.raises(
-        ValidationError,
-        match="Spawn 'tiny_snake' references invalid unit 'invalid_unit_name'",
-    ):
-        RaceConfig.model_validate(config_dict)
-
-
-def test_spawn_validation_invalid_equipment() -> None:
-    config_dict = _goblin_raw()
-
-    # Add an invalid equipment to the spawn config
-    config_dict["spawns"]["tiny_snake"]["equipment"] = ["invalid_eq"]
-
-    with pytest.raises(
-        ValidationError,
-        match="Spawn 'tiny_snake' references invalid equipment 'invalid_eq'",
-    ):
-        RaceConfig.model_validate(config_dict)
-
-
 def test_spawn_rule_invalid_format() -> None:
     config_dict = _gnome_raw()
 

@@ -4,7 +4,7 @@ A record of deliberate balance changes to the Race data in `races/`. It captures
 *why* a Unit, Model, Equipment, or Special was changed.
 
 | Date       | Race         | Description                                                                 | Why
-| 03.12.2026 | Goblin       | Giant Snake Cavalery protection boost                                       | A Slow Cavarly with limited range did not something.
+| 03.12.2026 | Goblin       | Giant Snake Cavalry protection boost                                        | A Slow Cavalry with limited range did not something.
 | 03.12.2026 | Goblin       | Simplified tiny snake                                                       | Simple spawns which may come in great numbers should be simple. Made snake tamer usable.
 | 03.12.2026 | Goblin       | Simplified poison Bow and Poison Mortar                                     | Simplificatikon is good. A slight nerf was welcome to
 | 01.12.2026 | Ork          | Added Clockwork Pet                                                         | Cheaps close combat drone seemed to work well, and add a cool unit in the clockwork theme

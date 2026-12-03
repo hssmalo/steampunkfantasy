@@ -5,8 +5,7 @@ name = "Goblin"
 description = "Goblin are small humanoid creatures, about 1m in height. Sneaky infantry, viewed as somewhat primitive but has proven to have done some surprisingly well done engineering jobs."
 
 [spawns.tiny_snake]
-unit = "goblin_infantry"
-model = "snake_tamer"
+unit = "tiny_snake"
 
 
 [units]
@@ -113,8 +112,8 @@ args.M = 6
 [[units.giant_snake_cavalry.specials.hypnotizing_gaze]]
 args.N = 1
 
-#[[units.giant_snake_cavalry.specials.spawn]]
-#text = "tiny_snake: At start of battle, place a hidden tiny snake in the same hex as the Snake Cavalry"
+[[units.giant_snake_cavalry.specials.spawn]]
+text = "tiny_snake: At start of battle, place a hidden tiny snake in the same hex as the Snake Cavalry"
 
 [units.giant_snake_cavalry.orders.fire]
 still = [["Fire", "Fire"]]
@@ -146,7 +145,7 @@ race = "goblin"
 name = "Tiny Snake"
 models = ["tiny_snake", "tiny_snake"]
 size = "tiny"
-cost.vpm = 2
+cost.vpm = 1
 
 description = "Two tiny snakes hiding in the grass, ready to bite anyone that comes too close"
 
