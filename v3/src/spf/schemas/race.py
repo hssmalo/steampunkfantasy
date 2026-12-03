@@ -144,7 +144,6 @@ class EquipmentConfig(StrictModel):
 class SpawnConfig(StrictModel):
     unit: t.UnitName
     equipment: list[t.EquipmentName] = Field(default_factory=list)
-    model: t.ModelName = ""
     copy_equipment: bool = False
 
 
