@@ -33,6 +33,7 @@ from spf.schemas.rules import (
     ModifierRuleConfig,
     RefVariableConfig,
     RuleRecord,
+    SpawnVariableConfig,
     SpecialRuleConfig,
     StringVariableConfig,
     TerrainRuleConfig,
@@ -156,15 +157,23 @@ def constraint_text(variable: VariableConfig) -> str:
     return f"{described}; optional" if variable.optional else described
 
 
+_FIXED_TEXT: dict[type[VariableConfig], str] = {
+    DieVariableConfig: "die",
+    FormulaVariableConfig: "formula",
+    SpawnVariableConfig: "a Spawn of the Race",
+}
+"""The variable types with no bounds or value set: one phrase says it all."""
+
+
 def _value_text(variable: VariableConfig) -> str:
     """Describe the values `variable` accepts, ignoring whether it is required."""
     if isinstance(variable, RefVariableConfig):
         listed = ", ".join(variable.values or variable.namespaces)
         return f"any {listed}"
-    if isinstance(variable, DieVariableConfig):
-        return "die"
-    if isinstance(variable, FormulaVariableConfig):
-        return "formula"
+    if isinstance(
+        variable, DieVariableConfig | FormulaVariableConfig | SpawnVariableConfig
+    ):
+        return _FIXED_TEXT[type(variable)]
     if variable.values:
         listed = ", ".join(str(value) for value in variable.values)
         enumerated = f"one of {listed}"

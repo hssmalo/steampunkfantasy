@@ -138,6 +138,23 @@ class FormulaVariableConfig(_VariableConfig):
         return value
 
 
+class SpawnVariableConfig(_VariableConfig):
+    """A variable naming one of the Race's own Spawns by its bare key (ADR 0044).
+
+    Not a `ref`: a Spawn lives in a Race file, not a registry, so whether the key
+    exists is checked where the Race's Spawns are visible.
+    """
+
+    type: Literal["spawn"]
+
+    def validate_value(self, value: str) -> str:
+        """Validate the given value."""
+        if not isinstance(value, str) or not value:
+            msg = f"Value {value} is not a Spawn key"
+            raise ValueError(msg)
+        return value
+
+
 class RefVariableConfig(_VariableConfig):
     """A variable whose value is a reference into one or more namespaces.
 
@@ -199,6 +216,7 @@ type ScalarVariableConfig = (
     | StringVariableConfig
     | DieVariableConfig
     | FormulaVariableConfig
+    | SpawnVariableConfig
     | UnionVariableConfig
 )
 """A variable whose value is written out, rather than pointed at."""
