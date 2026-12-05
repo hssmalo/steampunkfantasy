@@ -274,7 +274,9 @@ def _matches(
     for slot in rule.slots:
         for label, specials in _holders(race, slot):
             for instance in specials.get(key, []):
-                heading, text = special_row(key, instance, registry=registry)
+                heading, text = special_row(
+                    key, instance, registry=registry, spawns=race.spawn_names
+                )
                 # The id is what was asked for, so repeating the rule's own
                 # name says nothing; an atmospheric one is what the reader
                 # could not have guessed, and leads the row.

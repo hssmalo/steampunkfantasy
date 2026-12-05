@@ -38,6 +38,8 @@ from spf.schemas.special import SpecialInstance, Specials
 from spf.schemas.type_aliases import Cost, ModelType
 from tests.conftest import (
     InstallRegistry,
+    spawning_race,
+    summoning_registry,
     synthetic_assault,
     synthetic_equipment,
     synthetic_model,
@@ -1774,3 +1776,25 @@ def test_prose_fields_carries_its_rule_links(
     assert model.note.spans == expected
     assert model.assault_note.spans == expected
     assert equip.note.spans == expected
+
+
+# --- A Spawn named in a Special line ----------------------------------------
+
+
+@pytest.mark.parametrize("rules", [True, False])
+def test_a_spawns_name_links_to_its_row_with_or_without_rules(
+    install_registry: InstallRegistry, *, rules: bool
+) -> None:
+    # A Spawn link is a catalogue link, not a rule link: `--no-rules` keeps it.
+    install_registry(summoning_registry())
+
+    overview = build_overview(
+        spawning_race(), stem="goblin", image_for=FakeLookup(None), rules=rules
+    )
+
+    squad = next(unit for unit in overview.units if unit.key == "squad")
+    (line,) = squad.specials
+    assert str(line.text) == "[Stray Mob]. Nearby."
+    assert Span("Stray Mob", ref="spawn.stray", anchor="spawn-stray") in (
+        line.text.spans
+    )

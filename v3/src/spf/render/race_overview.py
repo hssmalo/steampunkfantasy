@@ -36,7 +36,7 @@ from spf.render.declarations import (
 from spf.render.images import ImageLookup, committed_image
 from spf.render.orders import Rows, flat_rows
 from spf.render.rules_reference import RulesReference, build_for_race
-from spf.render.specials import SpecialLine, special_lines
+from spf.render.specials import SPAWN_REF, SpecialLine, special_lines
 from spf.schemas import type_aliases as t
 from spf.schemas.race import (
     EquipmentConfig,
@@ -292,7 +292,10 @@ class _Catalogue:
     race: t.RaceName
     config: RaceConfig
     image_for: ImageLookup
-    anchor_of: AnchorOf | None
+    anchor_of: AnchorOf
+    """Resolves a Spawn to its row, and a Ref to its Rules Reference entry."""
+
+    spawn_names: dict[str, str]
     fielded_in: dict[str, list[RaceLink]]
     replaced_by: dict[str, list[RaceLink]]
     carried_by: dict[str, list[RaceLink]]
@@ -427,6 +430,29 @@ def _spawn_links(
     ]
 
 
+def _catalogue_anchor(reference: RulesReference | None) -> AnchorOf:
+    """Resolve a Spawn to its row, and any other Ref to its Rules Reference entry.
+
+    A Spawn link is a catalogue link rather than a rule link, so it survives
+    `--no-rules` (ADR 0044).
+    """
+    prefix = f"{SPAWN_REF}."
+
+    def anchor_of(ref: str) -> str | None:
+        if ref.startswith(prefix):
+            return anchor(SPAWN, ref.removeprefix(prefix))
+        return reference.anchor_of(ref) if reference is not None else None
+
+    return anchor_of
+
+
+def _lines(specials: Specials, catalogue: _Catalogue) -> list[SpecialLine]:
+    """Render one Slot's Specials, each Spawn they name printed by its name."""
+    return special_lines(
+        specials, anchor_of=catalogue.anchor_of, spawns=catalogue.spawn_names
+    )
+
+
 def _spawn_entry(key: str, spawn: SpawnConfig, *, catalogue: _Catalogue) -> SpawnEntry:
     """Shape one catalogue Spawn into its entry."""
     config = catalogue.config
@@ -487,7 +513,7 @@ def _unit_entry(key: str, unit: UnitConfig, *, catalogue: _Catalogue) -> UnitEnt
         types=_common_types([models[name] for name in unit.models]),
         models=_links(MODEL, unit.models, models),
         model_count=len(unit.models),
-        specials=special_lines(unit.specials, anchor_of=catalogue.anchor_of),
+        specials=_lines(unit.specials, catalogue),
         spawn_links=_spawn_links([unit.specials], catalogue.config.spawns),
         spawned_by=catalogue.spawned_by.get(key, []),
         shaken_speed=unit.shaken.speed,
@@ -533,9 +559,9 @@ def _model_entry(key: str, model: ModelConfig, *, catalogue: _Catalogue) -> Mode
         unit_modifiers=unit_modifier_lines(model.unit),
         # The three Slots stay apart: what a Model grants its Unit, what it is
         # itself, and what it brings to an assault are different claims.
-        unit_specials=special_lines(model.unit_specials, anchor_of=anchor_of),
-        specials=special_lines(model.specials, anchor_of=anchor_of),
-        assault_specials=special_lines(assault.specials, anchor_of=anchor_of),
+        unit_specials=_lines(model.unit_specials, catalogue),
+        specials=_lines(model.specials, catalogue),
+        assault_specials=_lines(assault.specials, catalogue),
         spawn_links=_spawn_links(
             [model.unit_specials, model.specials, assault.specials],
             catalogue.config.spawns,
@@ -579,25 +605,21 @@ def _equipment_entry(
         range_damage=ranged.damage if ranged is not None else None,
         range_ap=ranged.ap if ranged is not None else None,
         range_specials=(
-            special_lines(ranged.specials, anchor_of=anchor_of)
-            if ranged is not None
-            else []
+            _lines(ranged.specials, catalogue) if ranged is not None else []
         ),
         range_note=linked_prose(ranged.note if ranged else None, anchor_of),
         # Deltas over whichever Model carries this, not results: an
         # Equipment's assault block stacks onto stats it does not own.
         assault_modifiers=assault_modifier_lines(assault),
         assault_specials=(
-            special_lines(assault.specials, anchor_of=anchor_of)
-            if assault is not None
-            else []
+            _lines(assault.specials, catalogue) if assault is not None else []
         ),
         assault_note=linked_prose(assault.note if assault else None, anchor_of),
         unit_modifiers=unit_modifier_lines(equip.unit),
         # The four Slots stay apart: what this grants a Unit, its carrier, its
         # assault and its shooting are different claims.
-        unit_specials=special_lines(equip.unit_specials, anchor_of=anchor_of),
-        model_specials=special_lines(equip.model_specials, anchor_of=anchor_of),
+        unit_specials=_lines(equip.unit_specials, catalogue),
+        model_specials=_lines(equip.model_specials, catalogue),
         spawn_links=_spawn_links(
             [
                 equip.unit_specials,
@@ -642,7 +664,8 @@ def build_overview(
         race=race,
         config=race_config,
         image_for=image_for,
-        anchor_of=reference.anchor_of if reference is not None else None,
+        anchor_of=_catalogue_anchor(reference),
+        spawn_names=race_config.spawn_names,
         fielded_in=_fielded_in(units),
         replaced_by=_replaced_by(models),
         carried_by=_carried_by(models),

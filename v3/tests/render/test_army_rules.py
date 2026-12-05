@@ -38,6 +38,8 @@ from spf.schemas.type_aliases import ModelType
 from tests.conftest import (
     COUNTDOWN,
     InstallRegistry,
+    spawning_race,
+    summoning_registry,
     synthetic_army,
     synthetic_equipment,
     synthetic_race,
@@ -807,6 +809,20 @@ def test_an_equipment_upgrade_raises_its_units_armor_and_prints_its_note() -> No
     assert model_entry.equipment_notes == [
         ("Wheeled ShieldWall", linked_prose("Rolls with the Unit."))
     ]
+
+
+def test_a_spawn_is_printed_by_its_name_without_a_link(
+    install_registry: InstallRegistry,
+) -> None:
+    # An Army Reference has no Spawns section for the name to link to.
+    install_registry(summoning_registry())
+    race = spawning_race()
+
+    reference = build_reference(synthetic_army(race).resolve(race), stem="test")
+
+    (line,) = reference.units[0].specials
+    assert str(line.text) == "[Stray Mob]. Nearby."
+    assert all(span.anchor is None for span in line.text.spans)
 
 
 _LINK = Span("it", ref="damage_type.poison", anchor="rule-damage-type-poison")

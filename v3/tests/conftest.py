@@ -339,6 +339,37 @@ COUNTDOWN = {"countdown": [{"text": "Three rounds."}]}
 """A Special Instance of an id only an installed Registry declares."""
 
 
+SUMMONING = {"summon": [{"args": {"spawn": "stray"}, "text": "Nearby."}]}
+"""A Special Instance naming the Spawn `spawning_race` declares."""
+
+
+def summoning_registry() -> reg.Registry:
+    """Build a Registry declaring `summon`, whose signature names a Spawn."""
+    return synthetic_registry(
+        specials={
+            "summon": synthetic_special(
+                name="Summon",
+                signature="[{spawn}]",
+                variables={"spawn": {"type": "spawn"}},
+            )
+        }
+    )
+
+
+def spawning_race() -> RaceConfig:
+    """Build a Race whose Squad summons a Mob: the Spawn `stray`, "Stray Mob".
+
+    Its Special id is only one `summoning_registry` declares.
+    """
+    return synthetic_race(
+        units={
+            "squad": synthetic_unit(specials=SUMMONING),
+            "mob": synthetic_unit(name="Mob", cost=None),
+        },
+        spawns={"stray": SpawnConfig(unit="mob", name="Stray Mob")},
+    )
+
+
 def synthetic_special(**fields: object) -> r.SpecialRuleConfig:
     """Build a Special rule, permitting every Slot unless `slots` narrows it."""
     return r.SpecialRuleConfig.model_validate(

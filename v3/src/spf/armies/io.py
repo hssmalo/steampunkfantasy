@@ -20,7 +20,7 @@ from spf.config import config
 from spf.console import stdout
 from spf.prose import plain
 from spf.races import get_race
-from spf.render.specials import SpecialLine, special_lines
+from spf.render.specials import SpawnNames, SpecialLine, special_lines
 from spf.schemas.army_pack import ArmyPackConfig
 from spf.schemas.race import EquipmentConfig, RaceConfig
 from spf.schemas.site import SiteConfig
@@ -197,12 +197,12 @@ def _print_equipment_rules(equip: EquipmentConfig) -> None:
     _print_note(ranged.note, indent=8)
 
 
-def _print_model_rules(model: Model) -> None:
+def _print_model_rules(model: Model, *, spawns: SpawnNames) -> None:
     """Print one Model's line, its Specials, its Equipment and its assault."""
     model_pts = model.cost().to_points()
     cost_str = f" ({model_pts} pts)" if model_pts else ""
     stdout.print(f"  - {model.display_name}{cost_str}", highlight=False)
-    _print_specials(special_lines(model.model_specials), indent=4)
+    _print_specials(special_lines(model.model_specials, spawns=spawns), indent=4)
     _print_note(model.config.note, indent=4)
     for equip in model.equipment:
         _print_equipment_rules(equip)
@@ -225,10 +225,12 @@ def print_army_rules(army: Army) -> None:
         stdout.print(
             f"- [yellow]{unit.display_name}[/] - {unit.cost()}", highlight=False
         )
-        _print_specials(special_lines(unit.unit_specials), indent=2)
+        _print_specials(
+            special_lines(unit.unit_specials, spawns=army.spawn_names), indent=2
+        )
         _print_note(unit.config.note, indent=2)
         for model in unit.models:
-            _print_model_rules(model)
+            _print_model_rules(model, spawns=army.spawn_names)
     stdout.print(f"\n[dim]Total cost:[/]  {army.cost()}", highlight=False)
 
 
