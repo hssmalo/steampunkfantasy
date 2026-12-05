@@ -19,6 +19,7 @@ from spf.races import (
 from spf.schemas.race import (
     RaceConfig,
     RaceMetadata,
+    SpawnConfig,
     _validate_specials,
 )
 from spf.schemas.special import SpecialInstance
@@ -170,3 +171,37 @@ def test_spawn_rule_undefined_spawn_id() -> None:
         match="references undefined spawn ID 'unknown_spawn'",
     ):
         RaceConfig.model_validate(config_dict)
+
+
+# --- A Spawn's printed name -------------------------------------------------
+
+
+def test_a_spawn_is_named_after_its_unit_by_default() -> None:
+    race = synthetic_race(spawns={"stray": SpawnConfig(unit="mob")})
+
+    assert race.spawn_names == {"stray": "Mob"}
+
+
+def test_a_spawn_may_be_given_a_name_of_its_own() -> None:
+    race = synthetic_race(spawns={"stray": SpawnConfig(unit="mob", name="Stray Mob")})
+
+    assert race.spawn_names == {"stray": "Stray Mob"}
+
+
+def test_two_spawns_printed_alike_will_not_load() -> None:
+    # A reader tells Spawns apart by name alone, so two alike are ambiguous.
+    with pytest.raises(ValidationError, match=r"'early' and 'late'.*'name'"):
+        synthetic_race(
+            spawns={"early": SpawnConfig(unit="mob"), "late": SpawnConfig(unit="mob")}
+        )
+
+
+def test_naming_one_of_two_spawns_of_a_unit_tells_them_apart() -> None:
+    race = synthetic_race(
+        spawns={
+            "early": SpawnConfig(unit="mob"),
+            "late": SpawnConfig(unit="mob", name="Late Mob"),
+        }
+    )
+
+    assert race.spawn_names == {"early": "Mob", "late": "Late Mob"}

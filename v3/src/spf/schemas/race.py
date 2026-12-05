@@ -143,6 +143,9 @@ class EquipmentConfig(StrictModel):
 
 class SpawnConfig(StrictModel):
     unit: t.UnitName
+    name: str | None = None
+    """What the Spawn is printed as; its Unit's name when unset."""
+
     equipment: list[t.EquipmentName] = Field(default_factory=list)
     copy_equipment: bool = False
 
@@ -230,6 +233,14 @@ class RaceConfig(StrictModel):
     models: dict[str, ModelConfig]
     equipment: dict[str, EquipmentConfig]
     spawns: dict[str, SpawnConfig] = Field(default_factory=dict)
+
+    @property
+    def spawn_names(self) -> dict[str, str]:
+        """What each Spawn is printed as, keyed by the key that addresses it."""
+        return {
+            key: spawn.name or self.units[spawn.unit].name
+            for key, spawn in self.spawns.items()
+        }
 
     @model_validator(mode="after")
     def check_special_instances(self) -> Self:
@@ -390,6 +401,22 @@ class RaceConfig(StrictModel):
                     context=f"equipment '{eq.name}' range specials",
                 )
 
+        return self
+
+    @model_validator(mode="after")
+    def check_spawn_names(self) -> Self:
+        """Require every Spawn to print under a name no other Spawn has.
+
+        Runs after `check_spawns`, which guarantees each Spawn's Unit exists.
+        """
+        printed: dict[str, str] = {}
+        for spawn_id, name in self.spawn_names.items():
+            if (other := printed.setdefault(name, spawn_id)) != spawn_id:
+                msg = (
+                    f"Spawns '{other}' and '{spawn_id}' are both printed as"
+                    f" '{name}'; set 'name' on one of them to tell them apart"
+                )
+                raise ValueError(msg)
         return self
 
     @model_validator(mode="after")
