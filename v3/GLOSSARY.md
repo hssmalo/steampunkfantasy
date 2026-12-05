@@ -326,11 +326,14 @@ anything contributed later. The chain is what makes "earlier" mean anything, so
 _Avoid_: merge order, precedence, override
 
 **Spawn**:
-The creation and placement of a new Unit on the battlefield during play, triggered by an event (e.g. game setup, shooting, or model death). Defined by a Spawn Rule.
-
-**Spawn Rule**:
-A structured configuration in a Race's TOML file under the `spawns` section that specifies the target Unit, optional initial Equipment, and whether to inherit equipment from the spawning model.
-_Avoid_: summon, deploy
+A Unit that enters play during a battle instead of being fielded, together with
+what it arrives with: Equipment of its own, or the loadout of whatever brought
+it in. Declared once per Race. A Unit, Model or Equipment **spawns** it through the
+**Spawn** Special (or **Not Yet Dead**), and the Spawn is **spawned by** that
+record. Printed under a readable name, which by default is its Unit's name.
+_Avoid_: Spawn Rule (the old term, which reads as the Special); spawn ID (in
+printed output); "places" / "placed by" (a Special **places** Tokens and Hex
+Effects, not Spawns); summon, deploy
 
 **Speed**:
 A movement setting (still, slow, fast, and flying/sneak variants) that selects
