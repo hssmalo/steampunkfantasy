@@ -152,22 +152,6 @@ class SpawnConfig(StrictModel):
     copy_equipment: bool = False
 
 
-def record_slots(record: UnitConfig | ModelConfig | EquipmentConfig) -> list[Specials]:
-    """Every Slot of Special Instances one Unit, Model or Equipment carries."""
-    match record:
-        case UnitConfig():
-            return [record.specials]
-        case ModelConfig():
-            return [record.unit_specials, record.specials, record.assault.specials]
-        case EquipmentConfig():
-            return [
-                record.unit_specials,
-                record.model_specials,
-                *([record.assault.specials] if record.assault is not None else []),
-                *([record.range.specials] if record.range is not None else []),
-            ]
-
-
 def spawns_named(specials: Specials, rules: registry.Registry) -> Iterator[str]:
     """Every Spawn key the Instances of one Slot name, in printed order (ADR 0044).
 
@@ -336,18 +320,16 @@ class RaceConfig(StrictModel):
                     msg = f"Spawn '{spawn_id}' references invalid equipment '{eq}'"
                     raise ValueError(msg)
 
-        rules = registry.load_registry()
-        records: list[tuple[str, UnitConfig | ModelConfig | EquipmentConfig]] = [
-            *((f"unit '{unit.name}'", unit) for unit in self.units.values()),
-            *((f"model '{model.name}'", model) for model in self.models.values()),
-            *((f"equipment '{eq.name}'", eq) for eq in self.equipment.values()),
-        ]
-        for context, record in records:
-            for slot in record_slots(record):
-                for key in spawns_named(slot, rules):
-                    if key not in self.spawns:
-                        msg = f"{context} names Spawn '{key}', which the Race lacks"
-                        raise ValueError(msg)
+        for (section, key), named in holder_spawns(
+            self, registry.load_registry()
+        ).items():
+            for spawn_key in named:
+                if spawn_key not in self.spawns:
+                    msg = (
+                        f"{section}.{key} names Spawn '{spawn_key}',"
+                        " which the Race lacks"
+                    )
+                    raise ValueError(msg)
 
         return self
 
@@ -430,6 +412,21 @@ def special_slots(race: RaceConfig) -> Iterator[tuple[str, str, Specials]]:
             yield "equipment", key, equipment.assault.specials
         if equipment.range is not None:
             yield "equipment", key, equipment.range.specials
+
+
+def holder_spawns(
+    race: RaceConfig, rules: registry.Registry
+) -> dict[tuple[str, str], list[str]]:
+    """Map each holder's (section, key) to the Spawns its Specials name.
+
+    A holder naming one Spawn from two Slots names it once; a holder naming
+    none is left out.
+    """
+    named: dict[tuple[str, str], dict[str, None]] = {}
+    for section, key, slot in special_slots(race):
+        for spawn_key in spawns_named(slot, rules):
+            named.setdefault((section, key), {})[spawn_key] = None
+    return {holder: list(spawns) for holder, spawns in named.items()}
 
 
 def prose_fields(race: RaceConfig) -> Iterator[tuple[str, str]]:

@@ -153,7 +153,7 @@ def test_a_special_naming_a_spawn_the_race_lacks_will_not_load(
 ) -> None:
     install_registry(summoning_registry())
 
-    with pytest.raises(ValidationError, match="unit 'Squad' names Spawn 'lost'"):
+    with pytest.raises(ValidationError, match=r"units\.squad names Spawn 'lost'"):
         _summoning({"args": {"spawn": "lost"}})
 
 

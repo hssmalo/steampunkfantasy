@@ -44,8 +44,7 @@ from spf.schemas.race import (
     RaceConfig,
     SpawnConfig,
     UnitConfig,
-    record_slots,
-    spawns_named,
+    holder_spawns,
 )
 from spf.schemas.special import Specials
 
@@ -397,25 +396,25 @@ def _carried_by(models: Sequence[tuple[str, ModelConfig]]) -> dict[str, list[Rac
 
 
 def _spawn_sources(
-    sections: Sequence[tuple[str, Sequence[tuple[str, _Record]]]],
-    spawns: Mapping[str, SpawnConfig],
+    sections: Sequence[tuple[str, str, Sequence[tuple[str, _Record]]]],
+    race_config: RaceConfig,
 ) -> tuple[dict[str, list[RaceLink]], dict[str, list[RaceLink]]]:
     """Index which records spawn each Spawn, and through them each Unit.
 
     Walked in section order, so the sources read in the order of the sections
-    they point into, and a record naming one Spawn from two Slots is listed
-    once. A Unit spawned through several Spawns gets one combined list.
+    they point into. A Unit spawned through several Spawns gets one combined
+    list, each source once.
     """
-    rules = load_registry()
+    named = holder_spawns(race_config, load_registry())
     by_spawn: dict[str, dict[RaceLink, None]] = {}
     by_unit: dict[str, dict[RaceLink, None]] = {}
-    for section, records in sections:
+    for prefix, section, records in sections:
         for key, record in records:
-            link = RaceLink(name=record.name, anchor=anchor(section, key))
-            for slot in record_slots(record):
-                for spawn_key in spawns_named(slot, rules):
-                    by_spawn.setdefault(spawn_key, {})[link] = None
-                    by_unit.setdefault(spawns[spawn_key].unit, {})[link] = None
+            link = RaceLink(name=record.name, anchor=anchor(prefix, key))
+            for spawn_key in named.get((section, key), []):
+                by_spawn.setdefault(spawn_key, {})[link] = None
+                unit = race_config.spawns[spawn_key].unit
+                by_unit.setdefault(unit, {})[link] = None
     return (
         {key: list(links) for key, links in by_spawn.items()},
         {key: list(links) for key, links in by_unit.items()},
@@ -641,7 +640,12 @@ def build_overview(
     models = in_cost_order(race_config.models)
     equipment = in_cost_order(race_config.equipment)
     spawn_sources, unit_sources = _spawn_sources(
-        [(UNIT, units), (MODEL, models), (EQUIPMENT, equipment)], race_config.spawns
+        [
+            (UNIT, "units", units),
+            (MODEL, "models", models),
+            (EQUIPMENT, "equipment", equipment),
+        ],
+        race_config,
     )
     catalogue = _Catalogue(
         race=race,
