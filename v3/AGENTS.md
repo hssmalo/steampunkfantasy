@@ -22,6 +22,10 @@ validates/displays them.
   for: no test may break on a rules-data edit, no assertions on production
   template content, synthetic fixtures, and on-demand goldens.
 
+- **[`docs/agents/async-grilling.md`](docs/agents/async-grilling.md)** — a
+  grilling run on a GitHub issue: questions posted as issue comments, answered
+  there, and resumed by later sessions.
+
 ## Agent skills
 
 ### Issue tracker
