@@ -9,7 +9,6 @@ from pydantic import Field, model_validator
 from spf import registry
 from spf.schemas import StrictModel
 from spf.schemas import type_aliases as t
-from spf.schemas.rules import SpawnVariableConfig
 from spf.schemas.special import Specials
 
 
@@ -162,11 +161,7 @@ def spawns_named(specials: Specials, rules: registry.Registry) -> Iterator[str]:
         rule = rules.specials.get(identifier)
         if rule is None:
             continue
-        names = [
-            name
-            for name, variable in rule.variables.items()
-            if isinstance(variable, SpawnVariableConfig)
-        ]
+        names = rule.spawn_variables
         for instance in instances:
             arg_sets = [instance.args | case.args for case in instance.cases] or [
                 instance.args

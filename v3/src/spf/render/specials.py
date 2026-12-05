@@ -23,7 +23,7 @@ from spf.prose import (
     resolve,
 )
 from spf.registry import SPECIAL, Registry, load_registry
-from spf.schemas.rules import RuleRecord, SpawnVariableConfig, SpecialRuleConfig
+from spf.schemas.rules import RuleRecord, SpecialRuleConfig
 from spf.schemas.special import SpecialInstance, Specials
 
 _PROSE_SEPARATOR = ". "
@@ -56,6 +56,12 @@ type SpawnNames = Mapping[str, str]
 def spawn_ref(key: str) -> str:
     """Address a Spawn the way its name's span in a signature is addressed."""
     return f"{SPAWN_REF}.{key}"
+
+
+def spawn_key(ref: str) -> str | None:
+    """Return the Spawn key a span's address names, or `None` for a Ref."""
+    namespace, _, key = ref.partition(".")
+    return key if namespace == SPAWN_REF else None
 
 
 class SpecialLine(NamedTuple):
@@ -143,9 +149,8 @@ def _spawn_spans(
         return {}
     return {
         name: Span(spawns.get(key, key), ref=spawn_ref(key) if linked else None)
-        for name, variable in rule.variables.items()
-        if isinstance(variable, SpawnVariableConfig)
-        and isinstance(key := args.get(name), str)
+        for name in rule.spawn_variables
+        if isinstance(key := args.get(name), str)
     }
 
 

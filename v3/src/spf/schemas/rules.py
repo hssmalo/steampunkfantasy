@@ -272,6 +272,15 @@ class RuleRecord(StrictModel):
         """Whether the rule itself is written, whatever `todo` also asks."""
         return any(getattr(self, field) for field in self.MEANING_FIELDS)
 
+    @property
+    def spawn_variables(self) -> list[str]:
+        """The variables whose argument names a Spawn (ADR 0044)."""
+        return [
+            name
+            for name, variable in self.variables.items()
+            if isinstance(variable, SpawnVariableConfig)
+        ]
+
 
 class SpecialRuleConfig(RuleRecord):
     slots: list[Slot] = Field(min_length=1)

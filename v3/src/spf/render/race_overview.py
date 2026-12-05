@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import get_args
 
 from spf.prose import AnchorOf, LinkedText, linked_prose
-from spf.registry import load_registry
+from spf.registry import Registry, load_registry
 from spf.render.anchors import slug
 from spf.render.costs import cost_columns, cost_text
 from spf.render.damage import DamageTableView, damage_table_views
@@ -36,7 +36,7 @@ from spf.render.declarations import (
 from spf.render.images import ImageLookup, committed_image
 from spf.render.orders import Rows, flat_rows
 from spf.render.rules_reference import RulesReference, build_for_race
-from spf.render.specials import SPAWN_REF, SpecialLine, special_lines
+from spf.render.specials import SpecialLine, spawn_key, special_lines
 from spf.schemas import type_aliases as t
 from spf.schemas.race import (
     EquipmentConfig,
@@ -398,6 +398,7 @@ def _carried_by(models: Sequence[tuple[str, ModelConfig]]) -> dict[str, list[Rac
 def _spawn_sources(
     sections: Sequence[tuple[str, str, Sequence[tuple[str, _Record]]]],
     race_config: RaceConfig,
+    registry: Registry,
 ) -> tuple[dict[str, list[RaceLink]], dict[str, list[RaceLink]]]:
     """Index which records spawn each Spawn, and through them each Unit.
 
@@ -405,15 +406,15 @@ def _spawn_sources(
     they point into. A Unit spawned through several Spawns gets one combined
     list, each source once.
     """
-    named = holder_spawns(race_config, load_registry())
+    named = holder_spawns(race_config, registry)
     by_spawn: dict[str, dict[RaceLink, None]] = {}
     by_unit: dict[str, dict[RaceLink, None]] = {}
     for prefix, section, records in sections:
         for key, record in records:
             link = RaceLink(name=record.name, anchor=anchor(prefix, key))
-            for spawn_key in named.get((section, key), []):
-                by_spawn.setdefault(spawn_key, {})[link] = None
-                unit = race_config.spawns[spawn_key].unit
+            for spawned in named.get((section, key), []):
+                by_spawn.setdefault(spawned, {})[link] = None
+                unit = race_config.spawns[spawned].unit
                 by_unit.setdefault(unit, {})[link] = None
     return (
         {key: list(links) for key, links in by_spawn.items()},
@@ -427,11 +428,10 @@ def _catalogue_anchor(reference: RulesReference | None) -> AnchorOf:
     A Spawn link is a catalogue link rather than a rule link, so it survives
     `--no-rules` (ADR 0044).
     """
-    prefix = f"{SPAWN_REF}."
 
     def anchor_of(ref: str) -> str | None:
-        if ref.startswith(prefix):
-            return anchor(SPAWN, ref.removeprefix(prefix))
+        if (key := spawn_key(ref)) is not None:
+            return anchor(SPAWN, key)
         return reference.anchor_of(ref) if reference is not None else None
 
     return anchor_of
@@ -634,7 +634,8 @@ def build_overview(
     need no prefix: a Race Overview covers one Race, and the `rule-` namespace
     is disjoint from the section prefixes every record anchor carries.
     """
-    reference = build_for_race(race_config, registry=load_registry()) if rules else None
+    registry = load_registry()
+    reference = build_for_race(race_config, registry=registry) if rules else None
     race, metadata = next(iter(race_config.races.items()))
     units = in_cost_order(race_config.units)
     models = in_cost_order(race_config.models)
@@ -646,6 +647,7 @@ def build_overview(
             (EQUIPMENT, "equipment", equipment),
         ],
         race_config,
+        registry,
     )
     catalogue = _Catalogue(
         race=race,
