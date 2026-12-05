@@ -12,7 +12,16 @@ from typing import Protocol
 
 from spf import races
 from spf.config import config
-from spf.lint import damage, holders, immunity, names, orders, prose, variants
+from spf.lint import (
+    damage,
+    holders,
+    immunity,
+    names,
+    orders,
+    prose,
+    spawns,
+    variants,
+)
 from spf.registry import Registry, load_registry
 from spf.render.damage import roll_text
 from spf.schemas import type_aliases as t
@@ -130,6 +139,16 @@ def lint_race_config(
                     message=message,
                 )
             )
+    findings += [
+        Finding(
+            race=race,
+            section="spawns",
+            key=spawn_key,
+            rule="orphan-spawn",
+            message="no Unit, Model or Equipment spawns it",
+        )
+        for spawn_key in spawns.orphan_spawns(race_config, registry)
+    ]
     sections: dict[str, Mapping[str, Named]] = {
         "units": race_config.units,
         "models": race_config.models,
