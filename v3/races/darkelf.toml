@@ -601,7 +601,8 @@ name = "Darkelf Officer"
 text = "If there are no Darkelf Officers on the battlefield, all multicultural infantry and multicultural trainee units which have more generic multicultural infantry models compared to other models rebel and switch sides. If so, you gain victory points for killing this unit, and enemy get victory points for it surviving."
 
 [[units.multicultural_infantry.specials.spawn]]
-text = "multicultural_trainee: At start of battle, place two Multicultural Trainee units directly in front of this unit."
+args.spawn = "multicultural_trainee"
+text = "At start of battle, place two Multicultural Trainee units directly in front of this unit."
 
 [[units.multicultural_infantry.specials.forward_position]]
 args.N = 2

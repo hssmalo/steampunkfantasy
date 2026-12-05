@@ -43,6 +43,15 @@ def _registry() -> reg.Registry:
                         },
                     }
                 ),
+                "summon": r.SpecialRuleConfig.model_validate(
+                    {
+                        "name": "Summon",
+                        "slots": ["unit"],
+                        "signature": "[{spawn}]",
+                        "todo": "Rule text not yet written.",
+                        "variables": {"spawn": {"type": "spawn"}},
+                    }
+                ),
                 "venom": r.SpecialRuleConfig.model_validate(
                     {
                         "name": "Venom",
@@ -305,6 +314,24 @@ def test_an_unbounded_str_arg_is_still_type_checked() -> None:
 
     assert "model_class" in error
     assert "not a str" in error
+
+
+def test_a_spawn_arg_names_a_spawn_by_its_bare_key() -> None:
+    # Which Spawns exist is the Race's own business, so the gate takes any key.
+    assert check({"summon": [{"args": {"spawn": "tiny_snake"}}]}) == []
+
+
+def test_a_spawn_arg_must_be_a_key() -> None:
+    (error,) = check({"summon": [{"args": {"spawn": 3}}]})
+
+    assert "spawn" in error
+    assert "not a Spawn key" in error
+
+
+def test_a_spawn_arg_is_required() -> None:
+    (error,) = check({"summon": [{}]})
+
+    assert "missing argument 'spawn'" in error
 
 
 def test_a_variable_a_ref_target_does_not_lend_is_still_unknown() -> None:

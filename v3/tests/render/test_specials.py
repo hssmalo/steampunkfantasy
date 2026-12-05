@@ -2,7 +2,7 @@
 
 from spf.prose import LinkedText, Span
 from spf.registry import Registry, load_registry
-from spf.render.specials import SpecialLine, special_lines, special_row
+from spf.render.specials import SpecialLine, spawn_ref, special_lines, special_row
 from spf.schemas.rules import (
     DamageTypeRuleConfig,
     SpecialRuleConfig,
@@ -550,4 +550,70 @@ def test_the_console_row_stays_plain_text() -> None:
     assert special_row("resistance", instance, registry=LINKS) == (
         "Resistance",
         "Poison[1]",
+    )
+
+
+# --- a Spawn named by its key, printed by its name (ADR 0044) ---------------
+
+SPAWNING = synthetic_registry(
+    specials={
+        "summon": synthetic_special(
+            name="Summon",
+            signature="[{spawn}]",
+            variables={"spawn": {"type": "spawn"}},
+            variants={"nearby": "Place {spawn} nearby"},
+        )
+    }
+)
+"""A registry of one rule naming a Spawn, so the corpus stays free."""
+
+SNAKE = {"summon": [SpecialInstance(args={"spawn": "tiny_snake"}, text="Hidden")]}
+NAMES = {"tiny_snake": "Tiny Snake"}
+
+
+def test_the_signature_prints_the_spawns_name() -> None:
+    (line,) = special_lines(SNAKE, registry=SPAWNING, spawns=NAMES)
+
+    assert str(line.text) == "[Tiny Snake]. Hidden"
+
+
+def test_the_spawns_name_in_the_signature_links_to_the_spawn() -> None:
+    (line,) = special_lines(
+        SNAKE,
+        registry=SPAWNING,
+        spawns=NAMES,
+        anchor_of={spawn_ref("tiny_snake"): "spawn-tiny-snake"}.get,
+    )
+
+    assert Span("Tiny Snake", ref="spawn.tiny_snake", anchor="spawn-tiny-snake") in (
+        line.text.spans
+    )
+
+
+def test_a_spawn_named_in_prose_prints_its_name_unlinked() -> None:
+    # The signature on the same line already links to it.
+    specials = {
+        "summon": [SpecialInstance(args={"spawn": "tiny_snake"}, variant="nearby")]
+    }
+
+    (line,) = special_lines(
+        specials, registry=SPAWNING, spawns=NAMES, anchor_of=lambda _ref: "anywhere"
+    )
+
+    assert str(line.text) == "[Tiny Snake]. Place Tiny Snake nearby"
+    assert [span.text for span in line.text.spans if span.ref] == ["Tiny Snake"]
+
+
+def test_a_spawn_with_no_known_name_prints_its_key() -> None:
+    (line,) = special_lines(SNAKE, registry=SPAWNING)
+
+    assert str(line.text) == "[tiny_snake]. Hidden"
+
+
+def test_the_console_row_prints_the_spawns_name() -> None:
+    (instance,) = SNAKE["summon"]
+
+    assert special_row("summon", instance, registry=SPAWNING, spawns=NAMES) == (
+        "Summon",
+        "[Tiny Snake]. Hidden",
     )

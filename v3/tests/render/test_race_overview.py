@@ -18,7 +18,7 @@ from spf.races import get_race
 from spf.render import render
 from spf.render.formats import get_format
 from spf.render.race_overview import RaceLink, RaceOverview, build_overview
-from spf.render.specials import SpecialLine, special_lines
+from spf.render.specials import SpecialLine
 from spf.schemas.race import (
     AssaultConfig,
     EquipmentAssaultConfig,
@@ -38,6 +38,8 @@ from spf.schemas.special import SpecialInstance, Specials
 from spf.schemas.type_aliases import Cost, ModelType
 from tests.conftest import (
     InstallRegistry,
+    spawning_race,
+    summoning_registry,
     synthetic_assault,
     synthetic_equipment,
     synthetic_model,
@@ -1153,7 +1155,7 @@ def test_spawns_keep_their_toml_declaration_order() -> None:
     assert [spawn.key for spawn in overview.spawns] == ["tiny_snake", "mechanical_rat"]
 
 
-def test_a_spawn_links_to_the_unit_and_equipment_it_places() -> None:
+def test_a_spawn_links_to_the_unit_and_equipment_it_arrives_with() -> None:
     race = _race_config(
         units={"squad": _unit_config(), "snake": _unit_config(name="Snake")},
         equipment={"fang": _equipment_config(name="Fang")},
@@ -1169,9 +1171,21 @@ def test_a_spawn_links_to_the_unit_and_equipment_it_places() -> None:
     (spawn,) = build_overview(race, stem="goblin", image_for=FakeLookup(None)).spawns
 
     assert spawn.anchor == "spawn-tiny-snake"
+    assert spawn.name == "Snake"
     assert spawn.unit == RaceLink(name="Snake", anchor="unit-snake")
     assert spawn.equipment == [RaceLink(name="Fang", anchor="equipment-fang")]
     assert spawn.copy_equipment is True
+
+
+def test_a_spawn_is_listed_under_its_own_name_when_it_has_one() -> None:
+    race = _race_config(
+        units={"squad": _unit_config(), "snake": _unit_config(name="Snake")},
+        spawns={"tiny_snake": SpawnConfig(unit="snake", name="Tiny Snake")},
+    )
+
+    (spawn,) = build_overview(race, stem="goblin", image_for=FakeLookup(None)).spawns
+
+    assert spawn.name == "Tiny Snake"
 
 
 def test_a_race_with_no_spawns_has_an_empty_section() -> None:
@@ -1180,140 +1194,97 @@ def test_a_race_with_no_spawns_has_an_empty_section() -> None:
     assert overview.spawns == []
 
 
-# --- Spawn links beside the Specials that place them ------------------------
+# --- Spawned by: the records that spawn a Spawn -----------------------------
 
 
-def _spawning(spawn_id: str, *, rule: str = "spawn") -> Specials:
-    """One spawning instance, its spawn read off the front of its own prose."""
-    return {rule: [SpecialInstance(text=f"{spawn_id}: place it somewhere")]}
+def _spawning(*spawn_ids: str, rule: str = "spawn") -> Specials:
+    """Spawning instances of one rule, each naming its Spawn in its argument."""
+    return {
+        rule: [
+            SpecialInstance(args={"spawn": spawn_id}, text="Place it somewhere.")
+            for spawn_id in spawn_ids
+        ]
+    }
 
 
-def test_a_unit_links_to_the_spawn_its_specials_place() -> None:
-    race = _race_config(
-        units={
-            "cavalry": _unit_config(name="Cavalry", specials=_spawning("tiny_snake")),
-            "snake": _unit_config(name="Snake"),
-        },
-        spawns={"tiny_snake": SpawnConfig(unit="snake")},
+def _mortar(spawn_id: str) -> EquipmentConfig:
+    """Build an Equipment whose range profile spawns `spawn_id`."""
+    return _equipment_config(
+        name="Mortar",
+        ranged=EquipmentRangeConfig(
+            range=4,
+            angle=[True, True, True, True],
+            damage="d6",
+            ap=1,
+            specials=_spawning(spawn_id),
+        ),
     )
 
-    overview = build_overview(race, stem="goblin", image_for=FakeLookup(None))
-    cavalry = next(unit for unit in overview.units if unit.key == "cavalry")
 
-    assert cavalry.spawn_links == [
-        RaceLink(name="tiny_snake", anchor="spawn-tiny-snake")
-    ]
+CAVALRY = RaceLink(name="Cavalry", anchor="unit-cavalry")
+TINKERER = RaceLink(name="Tinkerer", anchor="model-tinkerer")
+MORTAR = RaceLink(name="Mortar", anchor="equipment-mortar")
 
 
-def test_the_spawn_link_leaves_the_interpolated_prose_untouched() -> None:
-    specials = _spawning("tiny_snake")
-    race = _race_config(
+def _spawned_rats() -> RaceConfig:
+    """Build a Race whose Unit, Model and Equipment each spawn Rats.
+
+    The Cavalry spawns `early`, the Mortar `late`, and the Tinkerer both, the
+    second through two of its Slots.
+    """
+    return _race_config(
         units={
-            "cavalry": _unit_config(name="Cavalry", specials=specials),
-            "snake": _unit_config(name="Snake"),
-        },
-        spawns={"tiny_snake": SpawnConfig(unit="snake")},
-    )
-
-    overview = build_overview(race, stem="goblin", image_for=FakeLookup(None))
-    cavalry = next(unit for unit in overview.units if unit.key == "cavalry")
-
-    # The link travels beside the line; the spawn id stays in the prose that
-    # names it, exactly as `special_lines` rendered it.
-    assert overview.rules is not None
-    assert cavalry.specials == special_lines(
-        specials, anchor_of=overview.rules.anchor_of
-    )
-    assert "tiny_snake: place it somewhere" in str(cavalry.specials[0].text)
-
-
-def test_a_model_links_to_the_spawns_of_either_of_its_slots() -> None:
-    race = _race_config(
-        units={
-            "squad": _unit_config(models=["tinkerer"]),
+            "cavalry": _unit_config(
+                name="Cavalry", models=["tinkerer"], specials=_spawning("early")
+            ),
             "rat": _unit_config(name="Rat", models=["tinkerer"]),
         },
         models={
             "tinkerer": _model_config(
                 name="Tinkerer",
-                unit_specials=_spawning("mechanical_rat"),
-                specials=_spawning("mechanical_rat", rule="not_yet_dead"),
+                unit_specials=_spawning("early", "late"),
+                specials=_spawning("late", rule="not_yet_dead"),
             )
         },
-        spawns={"mechanical_rat": SpawnConfig(unit="rat")},
-    )
-
-    (model,) = build_overview(race, stem="gnome", image_for=FakeLookup(None)).models
-
-    # Both slots name the same spawn, and one link is what the reader needs.
-    assert model.spawn_links == [
-        RaceLink(name="mechanical_rat", anchor="spawn-mechanical-rat")
-    ]
-
-
-def test_equipment_links_to_the_spawn_its_range_special_places() -> None:
-    race = _race_config(
-        units={"squad": _unit_config(), "bots": _unit_config(name="Bots")},
-        equipment={
-            "mortar": _equipment_config(
-                name="Mortar",
-                ranged=EquipmentRangeConfig(
-                    range=4,
-                    angle=[True, True, True, True],
-                    damage="d6",
-                    ap=1,
-                    specials=_spawning("assault_bots"),
-                ),
-            )
+        equipment={"mortar": _mortar("late")},
+        spawns={
+            "early": SpawnConfig(unit="rat"),
+            "late": SpawnConfig(unit="rat", name="Late Rat"),
         },
-        spawns={"assault_bots": SpawnConfig(unit="bots")},
     )
 
-    (equip,) = build_overview(race, stem="gnome", image_for=FakeLookup(None)).equipment
 
-    assert equip.spawn_links == [
-        RaceLink(name="assault_bots", anchor="spawn-assault-bots")
-    ]
+def test_a_spawn_lists_what_spawns_it_in_section_order_once_each() -> None:
+    overview = build_overview(_spawned_rats(), stem="gnome", image_for=FakeLookup(None))
 
-
-def test_a_record_placing_no_spawn_links_to_none() -> None:
-    overview = build_overview(_race_config(), stem="goblin", image_for=FakeLookup(None))
-
-    assert overview.units[0].spawn_links == []
-    assert overview.models[0].spawn_links == []
+    spawned_by = {spawn.key: spawn.spawned_by for spawn in overview.spawns}
+    assert spawned_by == {"early": [CAVALRY, TINKERER], "late": [TINKERER, MORTAR]}
 
 
-def test_a_spawned_unit_says_which_spawn_places_it() -> None:
+def test_a_spawned_unit_lists_what_spawns_it_across_all_its_spawns() -> None:
+    overview = build_overview(_spawned_rats(), stem="gnome", image_for=FakeLookup(None))
+
+    rat = next(unit for unit in overview.units if unit.key == "rat")
+    # One combined list of sources; the Spawns themselves are not linked here.
+    assert rat.spawned_by == [CAVALRY, TINKERER, MORTAR]
+
+
+def test_a_unit_nothing_spawns_lists_no_sources() -> None:
+    overview = build_overview(_spawned_rats(), stem="gnome", image_for=FakeLookup(None))
+
+    cavalry = next(unit for unit in overview.units if unit.key == "cavalry")
+    assert cavalry.spawned_by == []
+
+
+def test_a_spawn_nothing_spawns_lists_no_sources() -> None:
     race = _race_config(
         units={"squad": _unit_config(), "snake": _unit_config(name="Snake")},
         spawns={"tiny_snake": SpawnConfig(unit="snake")},
     )
 
-    overview = build_overview(race, stem="goblin", image_for=FakeLookup(None))
-    snake = next(unit for unit in overview.units if unit.key == "snake")
+    (spawn,) = build_overview(race, stem="goblin", image_for=FakeLookup(None)).spawns
 
-    assert snake.spawned_by == [RaceLink(name="tiny_snake", anchor="spawn-tiny-snake")]
-    assert overview.units[0].spawned_by == []
-
-
-# --- Against the committed catalogue ----------------------------------------
-
-
-@pytest.mark.parametrize("race_name", ["goblin", "ork", "gnome", "darkelf"])
-def test_every_spawn_of_a_committed_race_is_reachable(race_name: str) -> None:
-    race = get_race(race_name)  # ty: ignore[invalid-argument-type]
-    overview = build_overview(race, stem=race_name, image_for=FakeLookup(None))
-
-    assert [spawn.key for spawn in overview.spawns] == list(race.spawns)
-    # Every Spawn the catalogue declares is placed by some record's Specials,
-    # so no spawn entry is an island the document never points at.
-    linked = {
-        link.anchor
-        for entries in (overview.units, overview.models, overview.equipment)
-        for entry in entries
-        for link in entry.spawn_links
-    }
-    assert linked == {spawn.anchor for spawn in overview.spawns}
+    assert spawn.spawned_by == []
 
 
 # --- The Rules Reference (decision 6) ---------------------------------------
@@ -1774,3 +1745,25 @@ def test_prose_fields_carries_its_rule_links(
     assert model.note.spans == expected
     assert model.assault_note.spans == expected
     assert equip.note.spans == expected
+
+
+# --- A Spawn named in a Special line ----------------------------------------
+
+
+@pytest.mark.parametrize("rules", [True, False])
+def test_a_spawns_name_links_to_its_row_with_or_without_rules(
+    install_registry: InstallRegistry, *, rules: bool
+) -> None:
+    # A Spawn link is a catalogue link, not a rule link: `--no-rules` keeps it.
+    install_registry(summoning_registry())
+
+    overview = build_overview(
+        spawning_race(), stem="goblin", image_for=FakeLookup(None), rules=rules
+    )
+
+    squad = next(unit for unit in overview.units if unit.key == "squad")
+    (line,) = squad.specials
+    assert str(line.text) == "[Stray Mob]. Nearby."
+    assert Span("Stray Mob", ref="spawn.stray", anchor="spawn-stray") in (
+        line.text.spans
+    )

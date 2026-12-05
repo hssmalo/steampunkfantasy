@@ -23,7 +23,7 @@ from spf.render import rules_reference
 from spf.render.damage import DamageTableView, damage_table_views
 from spf.render.images import ImageLookup, committed_image
 from spf.render.rules_reference import RulesReference
-from spf.render.specials import SpecialLine, special_lines
+from spf.render.specials import SpawnNames, SpecialLine, special_lines
 from spf.schemas import type_aliases as t
 from spf.schemas.race import EquipmentConfig
 
@@ -118,7 +118,7 @@ class ArmyReference:
 
 
 def _equipment_entry(
-    equip: EquipmentConfig, *, anchor_of: AnchorOf | None
+    equip: EquipmentConfig, *, anchor_of: AnchorOf | None, spawns: SpawnNames
 ) -> EquipmentEntry:
     assert equip.range is not None  # noqa: S101  guarded by caller
     return EquipmentEntry(
@@ -127,7 +127,9 @@ def _equipment_entry(
         angle=list(equip.range.angle),
         damage=equip.range.damage,
         ap=equip.range.ap,
-        specials=special_lines(equip.range.specials, anchor_of=anchor_of),
+        specials=special_lines(
+            equip.range.specials, anchor_of=anchor_of, spawns=spawns
+        ),
         note=linked_prose(equip.range.note, anchor_of),
     )
 
@@ -141,20 +143,26 @@ def _dedup[T](entries: Sequence[T]) -> list[T]:
     return result
 
 
-def _model_entry(model: Model, *, anchor_of: AnchorOf | None) -> ModelEntry:
+def _model_entry(
+    model: Model, *, anchor_of: AnchorOf | None, spawns: SpawnNames
+) -> ModelEntry:
     ranged_equipment = [equip for equip in model.equipment if equip.range is not None]
     assault = model.assault()
     return ModelEntry(
         name=model.display_name,
         equipment_summary=_count_summary(model.equipment, lambda e: e.name),
-        specials=special_lines(model.model_specials, anchor_of=anchor_of),
+        specials=special_lines(
+            model.model_specials, anchor_of=anchor_of, spawns=spawns
+        ),
         assault_strength=list(assault.strength),
         assault_strength_die=assault.strength_die,
         assault_deflection=list(assault.deflection),
         assault_deflection_die=assault.deflection_die,
         assault_damage=assault.damage,
         assault_ap=assault.ap,
-        assault_specials=special_lines(assault.specials, anchor_of=anchor_of),
+        assault_specials=special_lines(
+            assault.specials, anchor_of=anchor_of, spawns=spawns
+        ),
         note=linked_prose(model.config.note, anchor_of),
         assault_note=linked_prose(assault.note, anchor_of),
         equipment_notes=_dedup(
@@ -165,13 +173,21 @@ def _model_entry(model: Model, *, anchor_of: AnchorOf | None) -> ModelEntry:
             ]
         ),
         equipment=_dedup(
-            [_equipment_entry(e, anchor_of=anchor_of) for e in ranged_equipment]
+            [
+                _equipment_entry(e, anchor_of=anchor_of, spawns=spawns)
+                for e in ranged_equipment
+            ]
         ),
     )
 
 
 def _unit_entry(
-    unit: Unit, *, race: t.RaceName, image_for: ImageLookup, anchor_of: AnchorOf | None
+    unit: Unit,
+    *,
+    race: t.RaceName,
+    image_for: ImageLookup,
+    anchor_of: AnchorOf | None,
+    spawns: SpawnNames,
 ) -> UnitEntry:
     return UnitEntry(
         name=unit.display_name,
@@ -190,13 +206,16 @@ def _unit_entry(
         shaken_speed=unit.config.shaken.speed,
         shaken_movement=list(unit.config.shaken.movement_order),
         shaken_fire=unit.config.shaken.fire_order,
-        specials=special_lines(unit.unit_specials, anchor_of=anchor_of),
+        specials=special_lines(unit.unit_specials, anchor_of=anchor_of, spawns=spawns),
         note=linked_prose(unit.config.note, anchor_of),
         damage_tables=damage_table_views(
             unit.config.damage_tables, anchor_of=anchor_of
         ),
         models=_dedup(
-            [_model_entry(model, anchor_of=anchor_of) for model in unit.models]
+            [
+                _model_entry(model, anchor_of=anchor_of, spawns=spawns)
+                for model in unit.models
+            ]
         ),
     )
 
@@ -251,7 +270,11 @@ def build_reference(
         units=_collapse_units(
             [
                 _unit_entry(
-                    unit, race=army.race, image_for=image_for, anchor_of=anchor_of
+                    unit,
+                    race=army.race,
+                    image_for=image_for,
+                    anchor_of=anchor_of,
+                    spawns=army.spawn_names,
                 )
                 for unit in army.units
             ]

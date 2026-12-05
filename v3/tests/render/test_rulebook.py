@@ -38,6 +38,7 @@ from spf.schemas.rulebook import RulebookConfig, SectionConfig
 from spf.schemas.rules import (
     FormulaVariableConfig,
     IntVariableConfig,
+    SpawnVariableConfig,
     StringVariableConfig,
     UnionVariableConfig,
 )
@@ -205,6 +206,7 @@ def test_rules_context_loads_the_tokens_file_once(tmp_path: Path) -> None:
         ),
         (StringVariableConfig(type="str"), "text"),
         (FormulaVariableConfig(type="formula"), "formula"),
+        (SpawnVariableConfig(type="spawn"), "a Spawn of the Race"),
         # A union's value set enumerates its numeric member only, so a formula
         # member has to be spelled out or the reader reads it as forbidden.
         (
@@ -222,6 +224,7 @@ def test_constraint_text_describes_a_variable(
     variable: IntVariableConfig
     | StringVariableConfig
     | FormulaVariableConfig
+    | SpawnVariableConfig
     | UnionVariableConfig,
     expected: str,
 ) -> None:

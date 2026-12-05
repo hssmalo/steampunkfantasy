@@ -222,11 +222,17 @@ def label_args(
     return args
 
 
+type Given = Mapping[str, Span]
+"""What a placeholder prints when its caller already knows: the span, by name."""
+
+
 def fill_linked(
     template: str,
     args: dict[str, int | str],
     registry: "Registry",
     seen: frozenset[str] = frozenset(),
+    *,
+    given: Given | None = None,
 ) -> LinkedText:
     """Fill every placeholder in `template` in with `args`.
 
@@ -234,10 +240,13 @@ def fill_linked(
     target's own signature after it: a ref's arguments travel with the ref, so
     the numbers an instance carries for the target print where the *target*
     declares them. `{var.id}` asks for the raw id instead.
+
+    A placeholder named in `given` prints that span instead, for a value only
+    the caller can name, such as a Spawn (ADR 0044).
     """
     spans: list[Span] = []
     for text, ref in _pieces(template):
-        filled = _placeholders_filled(text, args, registry, seen)
+        filled = _placeholders_filled(text, args, registry, seen, given or {})
         if ref is None:
             spans += filled
         else:
@@ -250,13 +259,17 @@ def _placeholders_filled(
     args: dict[str, int | str],
     registry: "Registry",
     seen: frozenset[str],
+    given: Given,
 ) -> list[Span]:
     """Return the spans of a run of `text`, each placeholder filled."""
     spans: list[Span] = []
     position = 0
     for match in PLACEHOLDER.finditer(text):
         spans.append(Span(text[position : match.start()]))
-        spans += _filled(match, args, registry, seen)
+        if (span := given.get(match.group(1))) is not None and not match.group(2):
+            spans.append(span)
+        else:
+            spans += _filled(match, args, registry, seen)
         position = match.end()
     spans.append(Span(text[position:]))
     return spans
@@ -296,15 +309,17 @@ def interpolate_linked(
     args: dict[str, int | str],
     registry: "Registry",
     seen: frozenset[str] = frozenset(),
+    *,
+    given: Given | None = None,
 ) -> LinkedText:
-    """Fill `rule`'s signature in with `args`.
+    """Fill `rule`'s signature in with `args`, and `given` as `fill_linked` does.
 
     Only a signature has groups to elide: square brackets in prose are square
     brackets, so the elision stays here rather than in `fill_linked` (ADR 0037).
     """
     if not rule.signature:
         return LinkedText()
-    return fill_linked(_elide(rule.signature, args), args, registry, seen)
+    return fill_linked(_elide(rule.signature, args), args, registry, seen, given=given)
 
 
 def _elide(signature: str, args: dict[str, int | str]) -> str:
