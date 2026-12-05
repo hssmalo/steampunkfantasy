@@ -136,12 +136,9 @@
 {%- endif %}
 - Shaken: {{ unit.shaken_speed }} [{{ unit.shaken_movement | join(', ') }}] / {{ unit.shaken_fire }}
 {%- if unit.spawned_by %}
-- Placed by: {{ links(unit.spawned_by) }}
+- Spawned by: {{ links(unit.spawned_by) }}
 {%- endif %}
 {{- bullets(unit.specials) }}
-{%- if unit.spawn_links %}
-- Places: {{ links(unit.spawn_links) }}
-{%- endif %}
 {%- if unit.note %}
 - **Note**: {{ unit.note | linked | trim }}
 {%- endif %}
@@ -206,9 +203,6 @@
 {{- slot_specials("Grants its Unit", model.unit_specials) }}
 {{- bullets(model.specials) }}
 {{- slot_specials("In assault", model.assault_specials) }}
-{%- if model.spawn_links %}
-- Places: {{ links(model.spawn_links) }}
-{%- endif %}
 {%- if model.assault_note %}
 - **Note (assault)**: {{ model.assault_note | linked | trim }}
 {%- endif %}
@@ -267,9 +261,6 @@
 {{- deltas("Grants its Unit", equip.unit_modifiers) }}
 {{- slot_specials("Grants its Unit", equip.unit_specials) }}
 {{- slot_specials("Grants its Model", equip.model_specials) }}
-{%- if equip.spawn_links %}
-- Places: {{ links(equip.spawn_links) }}
-{%- endif %}
 {%- if equip.note %}
 - **Note**: {{ equip.note | linked | trim }}
 {%- endif %}
@@ -287,13 +278,15 @@
 <a id="section-spawns"></a>
 
 ## Spawns
-{#- A Spawn declares three things, so its row *is* its entry: a summary table
-    above a detail block would print the same three values twice. #}
+{#- A Spawn declares a handful of things, so its row *is* its entry: a summary
+    table above a detail block would print the same values twice. "Arrives
+    with" joins its own Equipment and whether it copies its source's loadout. #}
 
-| Spawn | Unit | Equipment | Copies the loadout |
+| Spawn | Spawned unit | Arrives with | Spawned by |
 | --- | --- | --- | --- |
 {%- for spawn in source.spawns %}
-| <a id="{{ spawn.anchor }}"></a>{{ spawn.key }} | [{{ spawn.unit.name }}](#{{ spawn.unit.anchor }}) | {{ links(spawn.equipment) or '—' }} | {{ 'yes' if spawn.copy_equipment else 'no' }} |
+{%- set arrives = ([links(spawn.equipment)] if spawn.equipment else []) + (['loadout of what spawned it'] if spawn.copy_equipment else []) %}
+| <a id="{{ spawn.anchor }}"></a>{{ spawn.name }} | [{{ spawn.unit.name }}](#{{ spawn.unit.anchor }}) | {{ arrives | join(', ') or '—' }} | {{ links(spawn.spawned_by) or '—' }} |
 {%- endfor %}
 {%- endif %}
 {%- if source.rules and source.rules.entries %}
