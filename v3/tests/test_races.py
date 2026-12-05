@@ -3,10 +3,8 @@
 from pathlib import Path
 
 import pytest
-from configaroo import Configuration
 from pydantic import ValidationError
 
-from spf.config import config as spf_config
 from spf.races import (
     get_equipment,
     get_metadata,
@@ -20,10 +18,16 @@ from spf.schemas.race import (
     RaceConfig,
     RaceMetadata,
     SpawnConfig,
-    _validate_specials,
 )
-from spf.schemas.special import SpecialInstance
-from tests.conftest import InstallRegistry, synthetic_race, write_race_toml
+from tests.conftest import (
+    InstallRegistry,
+    summoning_registry,
+    synthetic_race,
+    synthetic_registry,
+    synthetic_special,
+    synthetic_unit,
+    write_race_toml,
+)
 
 
 def test_get_race_returns_race_config() -> None:
@@ -122,55 +126,64 @@ def test_list_races_validate_drops_a_race_that_will_not_load(
     assert list_races(validate=True) == ["goblin"]
 
 
-def _goblin_raw() -> dict:
-    """Load goblin.toml as a raw dict (strings, not parsed models)."""
-    return Configuration.from_file(spf_config.paths.races / "goblin.toml").to_dict()
+# --- A Special naming a Spawn (ADR 0044) ----------------------------------
 
 
-def _gnome_raw() -> dict:
-    """Load gnome.toml as a raw dict (strings, not parsed models)."""
-    return Configuration.from_file(spf_config.paths.races / "gnome.toml").to_dict()
+def _summoning(*instances: dict[str, object]) -> RaceConfig:
+    """Build a Race whose Squad carries the given `summon` Instances."""
+    return synthetic_race(
+        units={
+            "squad": synthetic_unit(specials={"summon": list(instances)}),
+            "mob": synthetic_unit(name="Mob", cost=None),
+        },
+        spawns={"stray": SpawnConfig(unit="mob")},
+    )
 
 
-def test_spawn_rule_invalid_format() -> None:
-    config_dict = _gnome_raw()
+def test_a_special_may_name_a_spawn_of_its_race(
+    install_registry: InstallRegistry,
+) -> None:
+    install_registry(summoning_registry())
 
-    # Change the Spawn instance's text so it names no spawn at all
-    config_dict["equipment"]["assault_bot_mortar"]["range"]["specials"]["spawn"] = [
-        {"text": "Place one hidden tiny snake"}
-    ]
-
-    with pytest.raises(
-        ValidationError,
-        match="must follow the format '\\[spawn_id\\]: \\[placement_text\\]'",
-    ):
-        RaceConfig.model_validate(config_dict)
+    assert _summoning({"args": {"spawn": "stray"}}).spawns
 
 
-def test_spawn_rule_rejects_a_variant() -> None:
-    # A spawning rule names its spawn in its own prose, and the variant pool
-    # lives in a registry this validator does not have. Checked here rather
-    # than through a whole Race: no spawning rule defines a variant today, so
-    # the registry gate would reject the id before this rule ever saw it.
-    specials = {"spawn": [SpecialInstance(variant="place_a_tiny_snake")]}
+def test_a_special_naming_a_spawn_the_race_lacks_will_not_load(
+    install_registry: InstallRegistry,
+) -> None:
+    install_registry(summoning_registry())
 
-    with pytest.raises(ValueError, match="cannot draw prose from a variant"):
-        _validate_specials({"tiny_snake"}, specials, context="equipment 'Mortar'")
+    with pytest.raises(ValidationError, match="unit 'Squad' names Spawn 'lost'"):
+        _summoning({"args": {"spawn": "lost"}})
 
 
-def test_spawn_rule_undefined_spawn_id() -> None:
-    config_dict = _gnome_raw()
+def test_a_case_naming_a_spawn_the_race_lacks_will_not_load(
+    install_registry: InstallRegistry,
+) -> None:
+    install_registry(summoning_registry())
 
-    # Reference an undefined spawn ID
-    config_dict["equipment"]["assault_bot_mortar"]["range"]["specials"]["spawn"] = [
-        {"text": "unknown_spawn: Place one assault bot"}
-    ]
+    with pytest.raises(ValidationError, match="names Spawn 'lost'"):
+        _summoning(
+            {"cases": [{"args": {"spawn": "stray"}}, {"args": {"spawn": "lost"}}]}
+        )
 
-    with pytest.raises(
-        ValidationError,
-        match="references undefined spawn ID 'unknown_spawn'",
-    ):
-        RaceConfig.model_validate(config_dict)
+
+def test_a_special_naming_a_spawn_may_draw_its_prose_from_a_variant(
+    install_registry: InstallRegistry,
+) -> None:
+    # The Spawn is named in an argument, so the prose is free to be shared.
+    install_registry(
+        synthetic_registry(
+            specials={
+                "summon": synthetic_special(
+                    variables={"spawn": {"type": "spawn"}},
+                    variants={"nearby": "Place {spawn} nearby."},
+                )
+            }
+        )
+    )
+
+    assert _summoning({"args": {"spawn": "stray"}, "variant": "nearby"}).spawns
 
 
 # --- A Spawn's printed name -------------------------------------------------

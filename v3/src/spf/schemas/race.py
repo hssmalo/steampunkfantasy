@@ -1,6 +1,7 @@
 """Schema for SteamPunkFantasy armies."""
 
 from collections.abc import Iterator
+from itertools import product
 from typing import Self
 
 from pydantic import Field, model_validator
@@ -8,7 +9,8 @@ from pydantic import Field, model_validator
 from spf import registry
 from spf.schemas import StrictModel
 from spf.schemas import type_aliases as t
-from spf.schemas.special import SpecialInstance, Specials
+from spf.schemas.rules import SpawnVariableConfig
+from spf.schemas.special import Specials
 
 
 class RaceMetadata(StrictModel):
@@ -150,62 +152,44 @@ class SpawnConfig(StrictModel):
     copy_equipment: bool = False
 
 
-SPAWNING_SPECIALS = ("spawn", "not_yet_dead")
-"""The Special ids whose prose names the spawn it places."""
+def record_slots(record: UnitConfig | ModelConfig | EquipmentConfig) -> list[Specials]:
+    """Every Slot of Special Instances one Unit, Model or Equipment carries."""
+    match record:
+        case UnitConfig():
+            return [record.specials]
+        case ModelConfig():
+            return [record.unit_specials, record.specials, record.assault.specials]
+        case EquipmentConfig():
+            return [
+                record.unit_specials,
+                record.model_specials,
+                *([record.assault.specials] if record.assault is not None else []),
+                *([record.range.specials] if record.range is not None else []),
+            ]
 
 
-def spawn_reference(instance: SpecialInstance) -> str | None:
-    """Return the spawn a spawning instance places, or `None` when it names none.
+def spawns_named(specials: Specials, rules: registry.Registry) -> Iterator[str]:
+    """Every Spawn key the Instances of one Slot name, in printed order (ADR 0044).
 
-    Which spawn a Spawn places is prose the rule has yet to formalize, so it is
-    read off the front of the instance's own `text` — `'[spawn_id]: [placement
-    text]'` — rather than out of an argument. One reader, so a Rendering that
-    follows the reference and the validation that guards it cannot disagree
-    about where the id ends.
+    An argument names a Spawn when its rule declares the variable a `spawn`, so
+    no list of spawning Specials is kept beside the registry.
     """
-    text = instance.text or ""
-    if ":" not in text:
-        return None
-    return text.split(":", 1)[0].strip()
-
-
-def spawns_placed(specials: Specials) -> Iterator[str]:
-    """Every spawn the spawning instances of one Slot name, in printed order."""
-    for rule_name in SPAWNING_SPECIALS:
-        for instance in specials.get(rule_name, []):
-            if (spawn_id := spawn_reference(instance)) is not None:
-                yield spawn_id
-
-
-def _validate_specials(spawns: set[str], specials: Specials, *, context: str) -> None:
-    """Check that every spawning instance names a spawn the catalogue holds.
-
-    The spawn id is read off the instance's own prose, which is why a Variant
-    cannot supply it: the pool lives in the registry, and this runs with no
-    registry in hand (ADR 0032).
-    """
-    for rule_name in SPAWNING_SPECIALS:
-        for instance in specials.get(rule_name, []):
-            if instance.variant is not None:
-                msg = (
-                    f"Special rule '{rule_name}' in {context} names the spawn it"
-                    " places in its own 'text', so it cannot draw prose from a"
-                    f" variant. Got: variant '{instance.variant}'"
-                )
-                raise ValueError(msg)
-            spawn_id = spawn_reference(instance)
-            if spawn_id is None:
-                msg = (
-                    f"Special rule '{rule_name}' in {context} must follow the format "
-                    f"'[spawn_id]: [placement_text]'. Got: '{instance.text or ''}'"
-                )
-                raise ValueError(msg)
-            if spawn_id not in spawns:
-                msg = (
-                    f"Special rule '{rule_name}' in {context} references undefined "
-                    f"spawn ID '{spawn_id}'"
-                )
-                raise ValueError(msg)
+    for identifier, instances in specials.items():
+        rule = rules.specials.get(identifier)
+        if rule is None:
+            continue
+        names = [
+            name
+            for name, variable in rule.variables.items()
+            if isinstance(variable, SpawnVariableConfig)
+        ]
+        for instance in instances:
+            arg_sets = [instance.args | case.args for case in instance.cases] or [
+                instance.args
+            ]
+            for args, name in product(arg_sets, names):
+                if isinstance(key := args.get(name), str):
+                    yield key
 
 
 def _order_speeds(orders: OrdersConfig | None) -> list[str]:
@@ -352,54 +336,18 @@ class RaceConfig(StrictModel):
                     msg = f"Spawn '{spawn_id}' references invalid equipment '{eq}'"
                     raise ValueError(msg)
 
-        spawns_keys = set(self.spawns.keys())
-
-        # Check all units
-        for unit in self.units.values():
-            _validate_specials(
-                spawns_keys, unit.specials, context=f"unit '{unit.name}'"
-            )
-
-        # Check all models
-        for model in self.models.values():
-            _validate_specials(
-                spawns_keys,
-                model.unit_specials,
-                context=f"model '{model.name}' unit specials",
-            )
-            _validate_specials(
-                spawns_keys, model.specials, context=f"model '{model.name}' specials"
-            )
-            _validate_specials(
-                spawns_keys,
-                model.assault.specials,
-                context=f"model '{model.name}' assault specials",
-            )
-
-        # Check all equipment
-        for eq in self.equipment.values():
-            _validate_specials(
-                spawns_keys,
-                eq.unit_specials,
-                context=f"equipment '{eq.name}' unit specials",
-            )
-            _validate_specials(
-                spawns_keys,
-                eq.model_specials,
-                context=f"equipment '{eq.name}' model specials",
-            )
-            if eq.assault is not None:
-                _validate_specials(
-                    spawns_keys,
-                    eq.assault.specials,
-                    context=f"equipment '{eq.name}' assault specials",
-                )
-            if eq.range is not None:
-                _validate_specials(
-                    spawns_keys,
-                    eq.range.specials,
-                    context=f"equipment '{eq.name}' range specials",
-                )
+        rules = registry.load_registry()
+        records: list[tuple[str, UnitConfig | ModelConfig | EquipmentConfig]] = [
+            *((f"unit '{unit.name}'", unit) for unit in self.units.values()),
+            *((f"model '{model.name}'", model) for model in self.models.values()),
+            *((f"equipment '{eq.name}'", eq) for eq in self.equipment.values()),
+        ]
+        for context, record in records:
+            for slot in record_slots(record):
+                for key in spawns_named(slot, rules):
+                    if key not in self.spawns:
+                        msg = f"{context} names Spawn '{key}', which the Race lacks"
+                        raise ValueError(msg)
 
         return self
 

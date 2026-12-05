@@ -18,7 +18,7 @@ from spf.races import get_race
 from spf.render import render
 from spf.render.formats import get_format
 from spf.render.race_overview import RaceLink, RaceOverview, build_overview
-from spf.render.specials import SpecialLine, special_lines
+from spf.render.specials import SpecialLine
 from spf.schemas.race import (
     AssaultConfig,
     EquipmentAssaultConfig,
@@ -1186,8 +1186,10 @@ def test_a_race_with_no_spawns_has_an_empty_section() -> None:
 
 
 def _spawning(spawn_id: str, *, rule: str = "spawn") -> Specials:
-    """One spawning instance, its spawn read off the front of its own prose."""
-    return {rule: [SpecialInstance(text=f"{spawn_id}: place it somewhere")]}
+    """One spawning instance, naming its Spawn in its argument."""
+    return {
+        rule: [SpecialInstance(args={"spawn": spawn_id}, text="Place it somewhere.")]
+    }
 
 
 def test_a_unit_links_to_the_spawn_its_specials_place() -> None:
@@ -1205,28 +1207,6 @@ def test_a_unit_links_to_the_spawn_its_specials_place() -> None:
     assert cavalry.spawn_links == [
         RaceLink(name="tiny_snake", anchor="spawn-tiny-snake")
     ]
-
-
-def test_the_spawn_link_leaves_the_interpolated_prose_untouched() -> None:
-    specials = _spawning("tiny_snake")
-    race = _race_config(
-        units={
-            "cavalry": _unit_config(name="Cavalry", specials=specials),
-            "snake": _unit_config(name="Snake"),
-        },
-        spawns={"tiny_snake": SpawnConfig(unit="snake")},
-    )
-
-    overview = build_overview(race, stem="goblin", image_for=FakeLookup(None))
-    cavalry = next(unit for unit in overview.units if unit.key == "cavalry")
-
-    # The link travels beside the line; the spawn id stays in the prose that
-    # names it, exactly as `special_lines` rendered it.
-    assert overview.rules is not None
-    assert cavalry.specials == special_lines(
-        specials, anchor_of=overview.rules.anchor_of
-    )
-    assert "tiny_snake: place it somewhere" in str(cavalry.specials[0].text)
 
 
 def test_a_model_links_to_the_spawns_of_either_of_its_slots() -> None:

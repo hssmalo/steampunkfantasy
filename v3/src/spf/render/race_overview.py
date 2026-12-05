@@ -44,7 +44,7 @@ from spf.schemas.race import (
     RaceConfig,
     SpawnConfig,
     UnitConfig,
-    spawns_placed,
+    spawns_named,
 )
 from spf.schemas.special import Specials
 
@@ -422,7 +422,7 @@ def _spawn_links(
     placed = [
         spawn_id
         for slot in slots
-        for spawn_id in spawns_placed(slot)
+        for spawn_id in spawns_named(slot, load_registry())
         if spawn_id in spawns
     ]
     return [

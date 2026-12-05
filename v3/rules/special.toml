@@ -618,7 +618,11 @@ todo = "Rule text not yet written: a weapon firing alongside a main gun, sharing
 [special.spawn]
 name = "Spawn"
 slots = ["unit", "range"]
-todo = "Rule text not yet written, in either slot: placing a new unit on the board. Every occurrence names the spawn it places and where it may be placed."
+signature = "[{spawn}]"
+todo = "Rule text not yet written, in either slot: bringing a new unit onto the board. Every occurrence names the Spawn it spawns and where it may be placed."
+
+[special.spawn.variables]
+spawn = { type = "spawn" }
 
 [special.stacking_limit]
 name = "Stacking Limit"
@@ -682,8 +686,12 @@ effect = "In any aftermath phase, you may remove this model from the board. Trea
 [special.not_yet_dead]
 name = "Not Yet Dead"
 slots = ["model"]
+signature = "[{spawn}]"
 todo = "Rule text not yet written: a killed model returning as a unit of its own."
 see_also = ["special.spawn"]
+
+[special.not_yet_dead.variables]
+spawn = { type = "spawn" }
 
 #
 # Range
