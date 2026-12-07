@@ -16,8 +16,6 @@ from spf.prose import (
     plain_data,
 )
 from spf.schemas import rules as r
-from spf.schemas.race import spawn_reference
-from spf.schemas.special import SpecialInstance
 from tests.conftest import synthetic_registry, synthetic_special
 
 REGISTRY = synthetic_registry(
@@ -229,12 +227,6 @@ def test_malformed_links_finds_what_the_grammar_rejects() -> None:
 
 def test_a_placeholder_is_not_a_malformed_link() -> None:
     assert malformed_links("Roll {N} or {version.id}, then {ok[{N}]:token.a}") == []
-
-
-def test_a_rule_link_after_a_spawn_id_leaves_the_id_alone() -> None:
-    instance = SpecialInstance(text="tiny_snake: place {it:token.bleed} nearby.")
-
-    assert spawn_reference(instance) == "tiny_snake"
 
 
 def test_plain_data_reduces_every_string_it_holds() -> None:

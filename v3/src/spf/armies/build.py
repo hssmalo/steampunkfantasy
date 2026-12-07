@@ -384,7 +384,12 @@ class ArmyList:
             )
             for army_unit in self.units
         ]
-        return Army(race=self.race, nick=self.nick, units=units)
+        return Army(
+            race=self.race,
+            nick=self.nick,
+            units=units,
+            spawn_names=race_config.spawn_names,
+        )
 
 
 # ---------------------------------------------------------------------------

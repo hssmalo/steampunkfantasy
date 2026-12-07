@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import get_args
 
 from spf.prose import AnchorOf, LinkedText, linked_prose
-from spf.registry import load_registry
+from spf.registry import Registry, load_registry
 from spf.render.anchors import slug
 from spf.render.costs import cost_columns, cost_text
 from spf.render.damage import DamageTableView, damage_table_views
@@ -36,7 +36,7 @@ from spf.render.declarations import (
 from spf.render.images import ImageLookup, committed_image
 from spf.render.orders import Rows, flat_rows
 from spf.render.rules_reference import RulesReference, build_for_race
-from spf.render.specials import SpecialLine, special_lines
+from spf.render.specials import SpecialLine, spawn_key, special_lines
 from spf.schemas import type_aliases as t
 from spf.schemas.race import (
     EquipmentConfig,
@@ -44,7 +44,7 @@ from spf.schemas.race import (
     RaceConfig,
     SpawnConfig,
     UnitConfig,
-    spawns_placed,
+    holder_spawns,
 )
 from spf.schemas.special import Specials
 
@@ -118,14 +118,12 @@ class UnitEntry:
     models: list[RaceLink]
     model_count: int
     specials: list[SpecialLine]
-    spawn_links: list[RaceLink]
-    """The Spawns this Unit's own Specials place, printed beside those lines."""
-
     spawned_by: list[RaceLink]
-    """The Spawns that place this Unit — the inverse of `SpawnEntry.unit`.
+    """The records that spawn this Unit, across every Spawn of it, each once.
 
     Without it a Unit reachable only through a Spawn would say nothing about
-    how it enters play.
+    how it enters play. It names the sources rather than the Spawns: those are
+    one link away, on any source's Special line.
     """
 
     shaken_speed: str
@@ -177,9 +175,6 @@ class ModelEntry:
     unit_specials: list[SpecialLine]
     specials: list[SpecialLine]
     assault_specials: list[SpecialLine]
-    spawn_links: list[RaceLink]
-    """The Spawns this Model's own Specials place, printed beside those lines."""
-
     assault_strength: list[int]
     assault_strength_die: t.DieResult
     assault_deflection: list[int]
@@ -233,9 +228,6 @@ class EquipmentEntry:
     unit_modifiers: list[str]
     unit_specials: list[SpecialLine]
     model_specials: list[SpecialLine]
-    spawn_links: list[RaceLink]
-    """The Spawns this Equipment's own Specials place, printed beside those lines."""
-
     orders_gained_movement_rows: Rows
     orders_gained_fire_rows: Rows
     """The orders this Equipment grants, kept on the Equipment: `orders_gained`
@@ -247,18 +239,22 @@ class EquipmentEntry:
 
 @dataclass(frozen=True)
 class SpawnEntry:
-    """One catalogue Spawn: the Unit it places, and what that Unit arrives with.
+    """One catalogue Spawn: its Unit, what that Unit arrives with, and its sources.
 
-    A Spawn has no name and no price of its own — it is addressed by its key,
-    which is also what the Specials placing it write in their prose.
+    A Spawn has no price of its own. Its key addresses it; its name is what a
+    reader is shown, here and on every Special line that spawns it.
     """
 
     key: str
+    name: str
     anchor: str
     unit: RaceLink
     equipment: list[RaceLink]
     copy_equipment: bool
-    """Whether the placed Unit arrives with the loadout of whatever spawned it."""
+    """Whether the Unit arrives with the loadout of whatever spawned it."""
+
+    spawned_by: list[RaceLink]
+    """The records whose Specials spawn this, in section order, each once."""
 
 
 @dataclass(frozen=True)
@@ -292,12 +288,20 @@ class _Catalogue:
     race: t.RaceName
     config: RaceConfig
     image_for: ImageLookup
-    anchor_of: AnchorOf | None
+    anchor_of: AnchorOf
+    """Resolves a Spawn to its row, and a Ref to its Rules Reference entry."""
+
+    spawn_names: dict[str, str]
     fielded_in: dict[str, list[RaceLink]]
     replaced_by: dict[str, list[RaceLink]]
     carried_by: dict[str, list[RaceLink]]
-    spawned_by: dict[str, list[RaceLink]]
-    """The inverse links, indexed once for the whole catalogue rather than
+    spawn_sources: dict[str, list[RaceLink]]
+    """The records spawning each Spawn, keyed by the Spawn's key."""
+
+    unit_sources: dict[str, list[RaceLink]]
+    """The records spawning each Unit through any Spawn, keyed by the Unit's key.
+
+    The inverse links, indexed once for the whole catalogue rather than
     re-derived per entry: each is a walk over every record of another section."""
 
 
@@ -391,40 +395,53 @@ def _carried_by(models: Sequence[tuple[str, ModelConfig]]) -> dict[str, list[Rac
     return index
 
 
-def _spawned_by(spawns: Mapping[str, SpawnConfig]) -> dict[str, list[RaceLink]]:
-    """Invert every Spawn's Unit: which Spawns place a given Unit."""
-    index: dict[str, list[RaceLink]] = {}
-    for key, spawn in spawns.items():
-        index.setdefault(spawn.unit, []).append(
-            RaceLink(name=key, anchor=anchor(SPAWN, key))
-        )
-    return index
+def _spawn_sources(
+    sections: Sequence[tuple[str, str, Sequence[tuple[str, _Record]]]],
+    race_config: RaceConfig,
+    registry: Registry,
+) -> tuple[dict[str, list[RaceLink]], dict[str, list[RaceLink]]]:
+    """Index which records spawn each Spawn, and through them each Unit.
 
-
-def _spawn_links(
-    slots: Iterable[Specials], spawns: Mapping[str, SpawnConfig]
-) -> list[RaceLink]:
-    """Link each distinct Spawn a record's own Specials place, once.
-
-    The link travels beside the lines rather than inside them: a spawning
-    instance names its Spawn in the prose the reader is already shown
-    (`spf.schemas.race.spawn_reference`), and rewriting that prose to carry a
-    link would make the Rendering depend on the shape of designer-authored
-    text.
-
-    A Spawn named by two of a record's Slots is one destination, so it is
-    linked once. The Spawn is named by its key, which is the word the prose
-    itself uses, so a reader can match the two.
+    Walked in section order, so the sources read in the order of the sections
+    they point into. A Unit spawned through several Spawns gets one combined
+    list, each source once.
     """
-    placed = [
-        spawn_id
-        for slot in slots
-        for spawn_id in spawns_placed(slot)
-        if spawn_id in spawns
-    ]
-    return [
-        RaceLink(name=key, anchor=anchor(SPAWN, key)) for key in dict.fromkeys(placed)
-    ]
+    named = holder_spawns(race_config, registry)
+    by_spawn: dict[str, dict[RaceLink, None]] = {}
+    by_unit: dict[str, dict[RaceLink, None]] = {}
+    for prefix, section, records in sections:
+        for key, record in records:
+            link = RaceLink(name=record.name, anchor=anchor(prefix, key))
+            for spawned in named.get((section, key), []):
+                by_spawn.setdefault(spawned, {})[link] = None
+                unit = race_config.spawns[spawned].unit
+                by_unit.setdefault(unit, {})[link] = None
+    return (
+        {key: list(links) for key, links in by_spawn.items()},
+        {key: list(links) for key, links in by_unit.items()},
+    )
+
+
+def _catalogue_anchor(reference: RulesReference | None) -> AnchorOf:
+    """Resolve a Spawn to its row, and any other Ref to its Rules Reference entry.
+
+    A Spawn link is a catalogue link rather than a rule link, so it survives
+    `--no-rules` (ADR 0044).
+    """
+
+    def anchor_of(ref: str) -> str | None:
+        if (key := spawn_key(ref)) is not None:
+            return anchor(SPAWN, key)
+        return reference.anchor_of(ref) if reference is not None else None
+
+    return anchor_of
+
+
+def _lines(specials: Specials, catalogue: _Catalogue) -> list[SpecialLine]:
+    """Render one Slot's Specials, each Spawn they name printed by its name."""
+    return special_lines(
+        specials, anchor_of=catalogue.anchor_of, spawns=catalogue.spawn_names
+    )
 
 
 def _spawn_entry(key: str, spawn: SpawnConfig, *, catalogue: _Catalogue) -> SpawnEntry:
@@ -432,10 +449,12 @@ def _spawn_entry(key: str, spawn: SpawnConfig, *, catalogue: _Catalogue) -> Spaw
     config = catalogue.config
     return SpawnEntry(
         key=key,
+        name=catalogue.spawn_names[key],
         anchor=anchor(SPAWN, key),
         unit=_links(UNIT, [spawn.unit], config.units)[0],
         equipment=_links(EQUIPMENT, spawn.equipment, config.equipment),
         copy_equipment=spawn.copy_equipment,
+        spawned_by=catalogue.spawn_sources.get(key, []),
     )
 
 
@@ -487,9 +506,8 @@ def _unit_entry(key: str, unit: UnitConfig, *, catalogue: _Catalogue) -> UnitEnt
         types=_common_types([models[name] for name in unit.models]),
         models=_links(MODEL, unit.models, models),
         model_count=len(unit.models),
-        specials=special_lines(unit.specials, anchor_of=catalogue.anchor_of),
-        spawn_links=_spawn_links([unit.specials], catalogue.config.spawns),
-        spawned_by=catalogue.spawned_by.get(key, []),
+        specials=_lines(unit.specials, catalogue),
+        spawned_by=catalogue.unit_sources.get(key, []),
         shaken_speed=unit.shaken.speed,
         shaken_movement=list(unit.shaken.movement_order),
         shaken_fire=unit.shaken.fire_order,
@@ -533,13 +551,9 @@ def _model_entry(key: str, model: ModelConfig, *, catalogue: _Catalogue) -> Mode
         unit_modifiers=unit_modifier_lines(model.unit),
         # The three Slots stay apart: what a Model grants its Unit, what it is
         # itself, and what it brings to an assault are different claims.
-        unit_specials=special_lines(model.unit_specials, anchor_of=anchor_of),
-        specials=special_lines(model.specials, anchor_of=anchor_of),
-        assault_specials=special_lines(assault.specials, anchor_of=anchor_of),
-        spawn_links=_spawn_links(
-            [model.unit_specials, model.specials, assault.specials],
-            catalogue.config.spawns,
-        ),
+        unit_specials=_lines(model.unit_specials, catalogue),
+        specials=_lines(model.specials, catalogue),
+        assault_specials=_lines(assault.specials, catalogue),
         assault_strength=list(assault.strength),
         assault_strength_die=assault.strength_die,
         assault_deflection=list(assault.deflection),
@@ -579,34 +593,21 @@ def _equipment_entry(
         range_damage=ranged.damage if ranged is not None else None,
         range_ap=ranged.ap if ranged is not None else None,
         range_specials=(
-            special_lines(ranged.specials, anchor_of=anchor_of)
-            if ranged is not None
-            else []
+            _lines(ranged.specials, catalogue) if ranged is not None else []
         ),
         range_note=linked_prose(ranged.note if ranged else None, anchor_of),
         # Deltas over whichever Model carries this, not results: an
         # Equipment's assault block stacks onto stats it does not own.
         assault_modifiers=assault_modifier_lines(assault),
         assault_specials=(
-            special_lines(assault.specials, anchor_of=anchor_of)
-            if assault is not None
-            else []
+            _lines(assault.specials, catalogue) if assault is not None else []
         ),
         assault_note=linked_prose(assault.note if assault else None, anchor_of),
         unit_modifiers=unit_modifier_lines(equip.unit),
         # The four Slots stay apart: what this grants a Unit, its carrier, its
         # assault and its shooting are different claims.
-        unit_specials=special_lines(equip.unit_specials, anchor_of=anchor_of),
-        model_specials=special_lines(equip.model_specials, anchor_of=anchor_of),
-        spawn_links=_spawn_links(
-            [
-                equip.unit_specials,
-                equip.model_specials,
-                *([assault.specials] if assault is not None else []),
-                *([ranged.specials] if ranged is not None else []),
-            ],
-            catalogue.config.spawns,
-        ),
+        unit_specials=_lines(equip.unit_specials, catalogue),
+        model_specials=_lines(equip.model_specials, catalogue),
         orders_gained_movement_rows=flat_rows(orders.movement if orders else None),
         orders_gained_fire_rows=flat_rows(orders.fire if orders else None),
         note=linked_prose(equip.note, anchor_of),
@@ -633,20 +634,32 @@ def build_overview(
     need no prefix: a Race Overview covers one Race, and the `rule-` namespace
     is disjoint from the section prefixes every record anchor carries.
     """
-    reference = build_for_race(race_config, registry=load_registry()) if rules else None
+    registry = load_registry()
+    reference = build_for_race(race_config, registry=registry) if rules else None
     race, metadata = next(iter(race_config.races.items()))
     units = in_cost_order(race_config.units)
     models = in_cost_order(race_config.models)
     equipment = in_cost_order(race_config.equipment)
+    spawn_sources, unit_sources = _spawn_sources(
+        [
+            (UNIT, "units", units),
+            (MODEL, "models", models),
+            (EQUIPMENT, "equipment", equipment),
+        ],
+        race_config,
+        registry,
+    )
     catalogue = _Catalogue(
         race=race,
         config=race_config,
         image_for=image_for,
-        anchor_of=reference.anchor_of if reference is not None else None,
+        anchor_of=_catalogue_anchor(reference),
+        spawn_names=race_config.spawn_names,
         fielded_in=_fielded_in(units),
         replaced_by=_replaced_by(models),
         carried_by=_carried_by(models),
-        spawned_by=_spawned_by(race_config.spawns),
+        spawn_sources=spawn_sources,
+        unit_sources=unit_sources,
     )
     return RaceOverview(
         stem=stem,

@@ -30,6 +30,8 @@ from spf.schemas.special import SpecialInstance, Specials
 from spf.schemas.type_aliases import RaceName
 from tests.conftest import (
     InstallRegistry,
+    spawning_race,
+    summoning_registry,
     synthetic_assault,
     synthetic_equipment,
     synthetic_model,
@@ -810,3 +812,16 @@ def test_show_qualifies_none_when_a_race_was_skipped(
     lines = _lines(show, "unused", capsys=capsys)
 
     assert lines[-1] == "(none in the Races that validate)"
+
+
+def test_show_prints_a_spawn_by_its_name(
+    capsys: pytest.CaptureFixture[str],
+    install_registry: InstallRegistry,
+    install_races: InstallRaces,
+) -> None:
+    install_registry(summoning_registry())
+    install_races(spawning_race())
+
+    show("summon")
+
+    assert "[Stray Mob]. Nearby." in capsys.readouterr().out

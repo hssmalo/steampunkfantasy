@@ -113,7 +113,8 @@ args.M = 6
 args.N = 1
 
 [[units.giant_snake_cavalry.specials.spawn]]
-text = "tiny_snake: At start of battle, place a hidden tiny snake in the same hex as the Snake Cavalry"
+args.spawn = "tiny_snake"
+text = "At start of battle, place a hidden tiny snake in the same hex as the Snake Cavalry."
 
 [units.giant_snake_cavalry.orders.fire]
 still = [["Fire", "Fire"]]
@@ -773,7 +774,8 @@ args.N = 4
 args.M = 2
 
 [[models.snake_tamer.unit_specials.spawn]]
-text = "tiny_snake:If there are no friendly units sharing the hex with you in gunnery phase 1, place a tiny snake unit in your hex. In addition, if there are less than 2 tiny snakes within range 2, place one tiny snake unit in an empty hex adjent to you."
+args.spawn = "tiny_snake"
+text = "If there are no friendly units sharing the hex with you in gunnery phase 1, place a tiny snake unit in your hex. In addition, if there are less than 2 tiny snakes within range 2, place one tiny snake unit in an empty hex adjent to you."
 
 [[models.snake_tamer.assault.specials.cunning_assault]]
 args.N = 1

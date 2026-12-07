@@ -802,7 +802,8 @@ cost.cp = -12
 replaces = "gnome_infantry"
 
 [[models.gnome_tinkerer.unit_specials.spawn]]
-text = "mechanical_rat: Once per game in any shooting phase place a mechanical rat unit in any of the adjacent hexes which is not overcrowded. May not be put directly into close combat."
+args.spawn = "mechanical_rat"
+text = "Once per game in any shooting phase place a mechanical rat unit in any of the adjacent hexes which is not overcrowded. May not be put directly into close combat."
 
 [models.gnome_tinkerer.assault]
 strength = [1, 1, 1, 1]
@@ -826,7 +827,8 @@ cost.cp = -12
 replaces = "quad_bike"
 
 [[models.quadbike_tinkerer.unit_specials.spawn]]
-text = "mechanical_rat: Once per game in any shooting phase place a mechanical rat unit in any of the adjacent hexes which is not overcrowded. May not be put directly into close combat."
+args.spawn = "mechanical_rat"
+text = "Once per game in any shooting phase place a mechanical rat unit in any of the adjacent hexes which is not overcrowded. May not be put directly into close combat."
 
 [models.quadbike_tinkerer.assault]
 strength = [1, 1, 1, 1]
@@ -1253,7 +1255,8 @@ ap = 0
 args.damage_type = "damage_type.regular"
 
 [[equipment.assault_bot_mortar.range.specials.spawn]]
-text = "assault_bot: Place an assault bot with number of models equal to the number of models firing this weapon (from this unit) in an empty hex within range 4 (note, you do not need line of sight to the hex). Requires to be loaded to be used, just as a normal weapon."
+args.spawn = "assault_bot"
+text = "Place an assault bot with number of models equal to the number of models firing this weapon (from this unit) in an empty hex within range 4 (note, you do not need line of sight to the hex). Requires to be loaded to be used, just as a normal weapon."
 
 [equipment.assault_bot_mortar_vehicle]
 race = "gnome"
@@ -1269,7 +1272,8 @@ ap = 0
 args.damage_type = "damage_type.regular"
 
 [[equipment.assault_bot_mortar_vehicle.range.specials.spawn]]
-text = "assault_bot: When firing, place an assault bot with 4 models in an empty hex within range 4. Requires to be loaded to be used, just as a normal weapon."
+args.spawn = "assault_bot"
+text = "When firing, place an assault bot with 4 models in an empty hex within range 4. Requires to be loaded to be used, just as a normal weapon."
 
 [equipment.assault_bot_dropper]
 race = "gnome"
@@ -1282,7 +1286,8 @@ requires = [["type:Helicopter"], ["Helicopter Drop:1"]]
 args.damage_type = "damage_type.regular"
 
 [[equipment.assault_bot_dropper.unit_specials.spawn]]
-text = "assault_bot: When firing, place three assault bot units with 4 models in an empty hex within range 1 (max 2 in same hex). Requires to be loaded to be used, just as a normal weapon."
+args.spawn = "assault_bot"
+text = "When firing, place three assault bot units with 4 models in an empty hex within range 1 (max 2 in same hex). Requires to be loaded to be used, just as a normal weapon."
 
 [[equipment.assault_bot_dropper.unit_specials.reload]]
 text = "Limited Ammo[3]"
