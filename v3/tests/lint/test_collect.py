@@ -17,10 +17,12 @@ from spf.schemas.race import (
     ModelConfig,
     RaceConfig,
     RaceMetadata,
+    SpawnConfig,
 )
 from spf.schemas.special import SpecialInstance
 from tests.conftest import (
     InstallRegistry,
+    summoning_registry,
     synthetic_model,
     synthetic_race,
     synthetic_unit,
@@ -273,6 +275,25 @@ def test_a_missing_poison_immunity_surfaces_as_a_finding() -> None:
     assert finding.section == "units"
     assert finding.key == "robots"
     assert "damage_type.poison" in finding.message
+
+
+def test_an_orphan_spawn_surfaces_as_a_finding(
+    install_registry: InstallRegistry,
+) -> None:
+    """The rule reaches `lint_race_config` and locates the Spawn it fired on."""
+    registry = install_registry(summoning_registry())
+    race_config = synthetic_race(
+        units={"squad": synthetic_unit(), "mob": synthetic_unit(name="Mob", cost=None)},
+        spawns={"stray": SpawnConfig(unit="mob")},
+    )
+
+    findings = collect.lint_race_config(
+        "goblin", race_config, CONVENTIONS, pools={}, registry=registry
+    )
+
+    (finding,) = [f for f in findings if f.rule == "orphan-spawn"]
+    assert finding.section == "spawns"
+    assert finding.key == "stray"
 
 
 _POOLS = {"fog": {"ignores_weather": "Ignores the weather"}}

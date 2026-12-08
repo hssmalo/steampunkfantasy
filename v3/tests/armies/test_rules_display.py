@@ -21,6 +21,12 @@ from spf.schemas.race import (
     UnitConfig,
 )
 from spf.schemas.special import SpecialInstance
+from tests.conftest import (
+    InstallRegistry,
+    spawning_race,
+    summoning_registry,
+    synthetic_army,
+)
 
 _ASSAULT = AssaultConfig(
     strength=[2, 1, 0, 1],
@@ -310,6 +316,17 @@ def test_total_cost_shown(simple_race: RaceConfig, *, capture: Console) -> None:
     army = _army(simple_race).resolve(simple_race)
     print_army_rules(army)
     assert "Total cost" in capture.export_text()
+
+
+def test_a_spawn_is_printed_by_its_name(
+    install_registry: InstallRegistry, *, capture: Console
+) -> None:
+    install_registry(summoning_registry())
+    race = spawning_race()
+
+    print_army_rules(synthetic_army(race).resolve(race))
+
+    assert "[Stray Mob]. Nearby." in capture.export_text()
 
 
 # ---------------------------------------------------------------------------

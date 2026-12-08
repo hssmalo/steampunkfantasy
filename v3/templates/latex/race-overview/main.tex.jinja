@@ -162,12 +162,9 @@
 \BLOCK{endif}
 \item Shaken: \VAR{unit.shaken_speed | latex_escape} [\VAR{unit.shaken_movement | join(', ') | latex_escape}] / \VAR{unit.shaken_fire | latex_escape}
 \BLOCK{if unit.spawned_by}
-\item Placed by: \VAR{links(unit.spawned_by)}
+\item Spawned by: \VAR{links(unit.spawned_by)}
 \BLOCK{endif}
 \VAR{special_items(unit.specials)}
-\BLOCK{if unit.spawn_links}
-\item Places: \VAR{links(unit.spawn_links)}
-\BLOCK{endif}
 \BLOCK{if unit.note}
 \item \textbf{Note}: \VAR{unit.note | linked_md | md_to_latex | trim}
 \BLOCK{endif}
@@ -244,9 +241,6 @@
 \VAR{slot_specials("Grants its Unit", model.unit_specials)}
 \VAR{special_items(model.specials)}
 \VAR{slot_specials("In assault", model.assault_specials)}
-\BLOCK{if model.spawn_links}
-\item Places: \VAR{links(model.spawn_links)}
-\BLOCK{endif}
 \BLOCK{if model.assault_note}
 \item \textbf{Note (assault)}: \VAR{model.assault_note | linked_md | md_to_latex | trim}
 \BLOCK{endif}
@@ -317,9 +311,6 @@
 \VAR{deltas("Grants its Unit", equip.unit_modifiers)}
 \VAR{slot_specials("Grants its Unit", equip.unit_specials)}
 \VAR{slot_specials("Grants its Model", equip.model_specials)}
-\BLOCK{if equip.spawn_links}
-\item Places: \VAR{links(equip.spawn_links)}
-\BLOCK{endif}
 \BLOCK{if equip.note}
 \item \textbf{Note}: \VAR{equip.note | linked_md | md_to_latex | trim}
 \BLOCK{endif}
@@ -335,16 +326,19 @@
 \newpage
 \section{Spawns}
 \label{section-spawns}
-{# A Spawn declares three things, so its row *is* its entry: a summary table
-   above a detail block would print the same three values twice. A row is no
-   sectioning command, so its label needs a `\phantomsection` to sit on. #}
+{# A Spawn declares a handful of things, so its row *is* its entry: a summary
+   table above a detail block would print the same values twice. "Arrives
+   with" joins its own Equipment and whether it copies its source's loadout. A
+   row is no sectioning command, so its label needs a `\phantomsection` to sit
+   on. #}
 
-\begin{longtable}{@{}p{0.20\textwidth}p{0.22\textwidth}p{0.28\textwidth}p{0.16\textwidth}@{}}
-\textbf{Spawn} & \textbf{Unit} & \textbf{Equipment} & \textbf{Copies the loadout} \\
+\begin{longtable}{@{}p{0.18\textwidth}p{0.18\textwidth}p{0.26\textwidth}p{0.24\textwidth}@{}}
+\textbf{Spawn} & \textbf{Spawned unit} & \textbf{Arrives with} & \textbf{Spawned by} \\
 \hline
 \endhead
 \BLOCK{for spawn in source.spawns}
-\phantomsection\label{\VAR{spawn.anchor}}\VAR{spawn.key | latex_escape} & \hyperref[\VAR{spawn.unit.anchor}]{\VAR{spawn.unit.name | latex_escape}} & \VAR{links(spawn.equipment) or '---'} & \VAR{'yes' if spawn.copy_equipment else 'no'} \\
+\BLOCK{set arrives = ([links(spawn.equipment)] if spawn.equipment else []) + (['loadout of what spawned it'] if spawn.copy_equipment else [])}
+\phantomsection\label{\VAR{spawn.anchor}}\VAR{spawn.name | latex_escape} & \hyperref[\VAR{spawn.unit.anchor}]{\VAR{spawn.unit.name | latex_escape}} & \VAR{arrives | join(', ') or '---'} & \VAR{links(spawn.spawned_by) or '---'} \\
 \BLOCK{endfor}
 \end{longtable}
 \BLOCK{endif}
