@@ -924,7 +924,7 @@ name = "Flagship"
 race = "abomination"
 equipment = [
 	"broadside",
-	"side_weapons",
+	"side_turrets",
 	"greater_insanity_blast",
 	"greater_disruptors",
 	"greater_fog_poisonizer"
@@ -1069,21 +1069,21 @@ args.N = 5
 [[equipment.greater_disruptors.range.specials.los]]
 variant = "los_from_front_or_back"
 
-[equipment.side_weapons]
+[equipment.side_turrets]
 name = "Side Weapons"
 race = "abomination"
 requires = []
 
-[equipment.side_weapons.range]
+[equipment.side_turrets.range]
 range = 4
 angle = [true, true, true, false]
 damage = "d8 crew damage"
 ap = 0
 
-[[equipment.side_weapons.range.specials.multiple_shots]]
+[[equipment.side_turrets.range.specials.multiple_shots]]
 text = "Fire either once to eh left and once to the right, or twice to the front"
 
-[[equipment.side_weapons.range.specials.los]]
+[[equipment.side_turrets.range.specials.los]]
 variant = "los_from_front_or_back"
 
 [equipment.broadside]
