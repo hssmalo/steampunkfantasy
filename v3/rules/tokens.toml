@@ -98,7 +98,7 @@ see_also = ["special.repair"]
 name = "Minor Acid"
 phases = ["Agony 1"]
 remove = "Only as part of effect"
-#apply = When hit at least once with a weapon/effect with acid in one phase, gain one fire token.
+#apply = When hit at least once with a weapon/effect with acid in one phase, gain one minor acid token.
 effect = "Roll a die, at 3+, unit gets +1 on future damage and reduce armor by 1. Otherwise, remove minor acid."
 see_also = ["damage_type.acid"]
 

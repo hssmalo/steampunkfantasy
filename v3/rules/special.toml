@@ -22,7 +22,7 @@ effect = "You get no victory point for surviving."
 [special.cunning_assault]
 name = "Cunning Assault"
 slots = ["assault"]
-signature = "[{N}]"
+signature = "[1 for {N}]"
 effect = "For each {N} assault successes assigned to one mechanical unit in assault, add +1 to all future damage tokens. If you manage to inflict two or more +1 to future damage this way, the enemy is shaken. Multiple hits from multiple models with same ability stack."
 example = "If you hit the an enemy with a unit which have Cunning Assault[1 per 2] 4 times, you will add two +1 to future damage tokens and the enemy is shaken."
 flavor = "This represent any cunning way to take out heavily armored units in assaults, where regular hits would do little damage."
