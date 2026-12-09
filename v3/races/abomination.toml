@@ -544,7 +544,8 @@ rows = [
 ]
 
 [[units.tiny_alien.specials.spawn]]
-text = "medium_alien: When this units kills a bio model in assault, replace Tiny Alien with a Medium Alien."
+args = "medium_alien"
+text = "When this units kills a bio model in assault, replace Tiny Alien with a Medium Alien."
 
 
 
@@ -578,7 +579,8 @@ rows = [
 ]
 
 [[units.medium_alien.specials.spawn]]
-text = "mother_alien: When this units kills a bio model in assault, replace Medium Alien with a Mother Alien."
+args = "mother_alien"
+text = "When this units kills a bio model in assault, replace Medium Alien with a Mother Alien."
 
 
 
@@ -599,7 +601,8 @@ speed = "still"
 movement_order = ["-", "-", "Flee"]
 
 [[units.mother_alien.specials.spawn]]
-text = "mother_alien: When this units kills a bio model in assault, place a Tiny Alien in any one neighboring hex."
+args = "tiny_alien"
+text = "When this units kills a bio model in assault, place a Tiny Alien in any one neighboring hex."
 
 
 [units.mother_alien.orders.movement]
