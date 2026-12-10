@@ -4,6 +4,7 @@ A record of deliberate balance changes to the Race data in `races/`. It captures
 *why* a Unit, Model, Equipment, or Special was changed.
 
 | Date       | Race         | Description                                                                 | Why
+| 08.12.2026 | Abomination  | Removed Water Elemental Drone                                               | Did not fit the vibe of abomination.
 | 08.12.2026 | Abomination  | Added Dormant Alien Egg Implant                                             | Spawning Tiny Alien from dead bodies, which can be upgraded to assaults with bio units is way to fun.
 | 03.12.2026 | Goblin       | Giant Snake Cavalry protection boost                                        | A Slow Cavalry with limited range did not something.
 | 03.12.2026 | Goblin       | Simplified tiny snake                                                       | Simple spawns which may come in great numbers should be simple. Made snake tamer usable.

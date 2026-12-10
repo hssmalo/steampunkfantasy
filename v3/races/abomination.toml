@@ -269,8 +269,10 @@ description = '''An abomination is an humanoid creature with 4 tentacles and two
 
 
 [units.abomination_infantry.shaken]
-speed = "slow"
-movement_order = ["-", "-", "Flee"]
+speed = "still"
+movement_order = ["-", "-", "-"]
+fire_order = "If loaded, you must fire at closest enemy, but looses aim if it had. Cannot load or aim"
+
 
 [[units.abomination_infantry.specials.to_hit]]
 args.ability = "ability.take_cover"
@@ -304,6 +306,7 @@ rows = [
 ]
 notes = [
 	"If one model is killed remove half of the +1 future damage tokens and if killed by Bleed/Poison, remove that Bleed/Poison token",
+        "Bleed does not cause more {Bleed:token.bleed}. If a Bleed[N] would cause a Bleed[M] and M is higher than N, it is raised to Bleed[M] instead.",
 ]
 
 [units.abomination_infantry.damage_tables.Psychic]
@@ -330,7 +333,10 @@ movement_order = ["-", "-", "-"]
 [[units.horror.specials.terror]]
 args.N = 1
 args.M = 12
-text = "While in fog (in agony phases): Terror[12](Range=1), Insanity Field[range=1][d6]."
+
+[[units.horror.specials.insanity_field]]
+args.N = 1
+args.M = 6
 
 [[units.horror.specials.fog]]
 text = "If horror is either standing in a hex with fog or entering a hex with fog, treat the hex as impassable for enemy chase purposes, forcing them to move into another hex without assault taking place."
@@ -365,6 +371,7 @@ rows = ["1-2: Bleed[4]",
 notes = [
 	"Bleed does not cause more {Bleed:token.bleed}. If a Bleed[N] would cause a Bleed[M] and M is higher than N, it is raised to Bleed[M] instead.",
 ]
+
 
 [units.horror.damage_tables.Psychic]
 rows = [
@@ -412,66 +419,6 @@ notes = [
 [units.shriek_monstrosity.damage_tables.Psychic]
 rows = [
 	"6+: Shaken",
-]
-
-[units.water_elemental]
-race = "abomination"
-name = "Water Elemental"
-models = ["water_elemental", "water_elemental", "water_elemental", "water_elemental"]
-size = "medium"
-description = '''A water elemental is a robot that looks like a water elemental, and throws corrosive water and poison at the enemy.
-'''
-
-
-cost.cp = 24
-cost.xp = 16
-
-lore = "For those that do not know better, this unit looks like living water elementals. However, no such things exist, and there is nothing natural by this unit. Abomination uses their skill in water manipulation to create a drone that is surrounded by water. The truth is revealed while the unit is shaken, when the waterflow surrounding the models stops."
-
-[units.water_elemental.shaken]
-speed = "still"
-movement_order = ["-", "-", "-"]
-
-
-[[units.water_elemental.specials.repair]]
-args.N = 1
-args.unit = "self"
-args.phase = "2nd Healing"
-
-[[units.water_elemental.specials.resistance]]
-args.version = "resistance_type.acid"
-args.N = 2
-
-[[units.water_elemental.specials.resistance]]
-args.version = "resistance_type.regular"
-args.N = 2
-
-[[units.water_elemental.specials.immunity]]
-args.feature = "token.fire"
-
-[[units.water_elemental.specials.fire_order]]
-variant = "fire_and_load_simultaneously"
-
-[[units.water_elemental.specials.immunity]]
-args.feature = "damage_type.poison"
-
-[units.water_elemental.orders.movement]
-slow = [["360°", "F", "360°"], ["360°", "F", "B"]]
-still = [["360°", "-", "360°"], ["360°", "A", "F"]]
-
-[units.water_elemental.orders.fire]
-
-slow = [["-", "Load"], ["-", "Fire"]]
-
-[units.water_elemental.damage_tables.Regular]
-rows = [
-	"1-2: +1 to future damage",
-	"3+: {Shaken:token.shaken}, destroy 1 model",
-]
-notes = [
-	"If one model is destroyed remove half of the +1 future damage tokens",
-        "Remove all resistances and immunities while shaken"
-
 ]
 
 
@@ -544,7 +491,7 @@ rows = [
 ]
 
 [[units.tiny_alien.specials.spawn]]
-args = "medium_alien"
+args.spawn = "medium_alien"
 text = "When this units kills a bio model in assault, replace Tiny Alien with a Medium Alien."
 
 
@@ -577,9 +524,10 @@ rows = [
 	"1-3: Bleed[4]",
 	"4+: Unit destroyed",
 ]
+notes = ["Bleed does not cause more {Bleed:token.bleed}. If a Bleed[N] would cause a Bleed[M] and M is higher than N, it is raised to Bleed[M] instead.",]
 
 [[units.medium_alien.specials.spawn]]
-args = "mother_alien"
+args.spawn = "mother_alien"
 text = "When this units kills a bio model in assault, replace Medium Alien with a Mother Alien."
 
 
@@ -601,7 +549,7 @@ speed = "still"
 movement_order = ["-", "-", "Flee"]
 
 [[units.mother_alien.specials.spawn]]
-args = "tiny_alien"
+args.spawn = "tiny_alien"
 text = "When this units kills a bio model in assault, place a Tiny Alien in any one neighboring hex."
 
 
@@ -615,6 +563,8 @@ rows = [
 	"6-7: Bleed[8]",
 	"8+: Unit destroyed",
 ]
+
+notes = ["Bleed does not cause more {Bleed:token.bleed}. If a Bleed[N] would cause a Bleed[M] and M is higher than N, it is raised to Bleed[M] instead.",]
 
 
 [units.giant_frog_riders]
@@ -780,10 +730,10 @@ equipment = []
 type = ["Bio", "Monster", "Walking", "Amphibian"]
 
 [models.horror.assault]
-strength = [6, 4, 4, 2]
-strength_die = "4+"
-deflection = [2, 0, 0, 0]
-deflection_die = "4+"
+strength = [24, 16, 16, 8]
+strength_die = "6+"
+deflection = [8, 0, 0, 0]
+deflection_die = "6+"
 damage = "d6"
 ap = 2
 note = "+100% strength and deflections versus shaken units"
@@ -793,7 +743,7 @@ name = "Shriek Monstrosity"
 race = "abomination"
 equipment_limit = ["Independent:∞"]
 equipment = ["shriek"]
-type = ["Bio", "Monster", "Walking", "Amphibian"]
+type = ["Bio", "Monster", "Flying"]
 
 [models.shriek_monstrosity.assault]
 strength = [18, 12, 12, 6]
@@ -802,33 +752,6 @@ deflection = [12, 12, 12, 12]
 deflection_die = "6+"
 damage = "d6"
 ap = 2
-
-[models.water_elemental]
-name = "Water Elemental"
-race = "abomination"
-equipment_limit = ["Independent:∞"]
-equipment = ["corrosive_water_jet", "poison_water_jet"]
-type = ["Drone", "Mechanical", "Walking", "Amphibian"]
-
-[models.water_elemental.assault]
-strength = [6, 4, 3, 2]
-strength_die = "6+"
-deflection = [2, 1, 1, 0]
-deflection_die = "6+"
-damage = "d6"
-ap = 2
-
-[[models.water_elemental.assault.specials.assault_gear_disruption]]
-args.N = 5
-args.M = 2
-
-[[models.water_elemental.assault.specials.assault_extra_damage]]
-args.version = "token.minor_acid"
-
-[[models.water_elemental.assault.specials.assault_extra_damage]]
-args.version = "token.poison"
-args.N = 6
-args.M = 2
 
 [models.robot_crab]
 name = "Robot Crab"
@@ -1073,7 +996,7 @@ args.N = 5
 variant = "los_from_front_or_back"
 
 [equipment.side_turrets]
-name = "Side Weapons"
+name = "Side Turrets"
 race = "abomination"
 requires = []
 
@@ -1195,7 +1118,7 @@ deflection_die.replace = "5+"
 [equipment.water_shield]
 name = "Water Shield"
 race = "abomination"
-cost.cp = 8
+cost.cp = 4
 upgrade_all = true
 requires = [["Independent:1"], ["type:Infantry"]]
 description = """Abominations excel in water manipulation. A thin layer of water is used to protect from poison fire and acid, while a water jet surrounding the unit helps protect from regular bullets.
@@ -1217,7 +1140,6 @@ args.N = 1
 [[equipment.water_shield.unit_specials.resistance]]
 args.version = "resistance_type.regular"
 args.N = 1
-text = "Armor assist: if this unit have armor, you may modify all armor penetration die rolls (by shots penetrating this units armor) by one. (thus enemy need 6 per die to penetrate armor)."
 
 [equipment.frog_cavalry_armor]
 name = "Frog Cavalry Armor"
@@ -1238,7 +1160,8 @@ upgrade_all = true
 requires = [["type:Cavalry"]]
 
 [[equipment.dormant_alien_egg_inplant.unit_specials.spawn]]
-text = "tiny_alien: when a model is killed, spawn a tiny alien within range 1."
+args.spawn = "tiny_alien"
+text = "When a model in this unit is killed, spawn a tiny alien within range 1."
 
 
 [equipment.fog_grenade_mortar]
@@ -1458,38 +1381,6 @@ ap = 6
 
 [[equipment.heavy_water_jet.range.specials.range_gear_disruption]]
 args.N = 5
-
-[equipment.corrosive_water_jet]
-name = "Corrosive Water Jet"
-race = "abomination"
-requires = []
-
-[equipment.corrosive_water_jet.range]
-range = 2
-angle = [true, false, false, false]
-damage = "N/A"
-ap = "N/A"
-
-[[equipment.corrosive_water_jet.range.specials.range_gear_disruption]]
-args.N = 5
-
-[[equipment.corrosive_water_jet.range.specials.range_extra_damage]]
-args.version = "token.minor_acid"
-
-[equipment.poison_water_jet]
-name = "Poison Water Jet"
-race = "abomination"
-requires = []
-
-[equipment.poison_water_jet.range]
-range = 2
-angle = [true, false, false, false]
-damage = "N/A"
-ap = "N/A"
-
-[[equipment.poison_water_jet.range.specials.range_extra_damage]]
-args.version = "token.poison"
-args.N = 6
 
 [equipment.mechanical_melee_contraption]
 name = "Mechanical Melee Contraption"
