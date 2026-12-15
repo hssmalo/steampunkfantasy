@@ -9,7 +9,14 @@
 name = "Ork Reroll"
 slots = ["assault"]
 signature = "[{N}]"
-effect = "Each natural 6 rolled in assault count as 2 hits. Further, any natural 6 rolled in assault lets you reroll {N} dice per wave of rerolls. Thus {N} may never be greater than the number of dice you have left. If any of the rerolled dice results in a natural 6, reroll again with a new wave of rerolls."
+effect = "Further, any natural 6 rolled in assault lets you reroll {N} dice per wave of rerolls. Thus {N} may never be greater than the number of dice you have left. If any of the rerolled dice results in a natural 6, reroll again with a new wave of rerolls."
+
+[special.ork_double]
+name = "Ork Double"
+slots = ["assault"]
+signature = "[x2]"
+effect = "Each natural 6 rolled in assault count as 2 hits."
+
 
 [special.ork_reroll.variables]
 N = { type = "int" }

@@ -321,6 +321,7 @@ class TokenRuleConfig(RuleRecord):
     remove: str | None = None
     to_hit: Modifier | None = None
     to_be_hit: Modifier | None = None
+    placement: str = ""
     critical: bool = False
     """Whether this Token is a Critical Damage Effect, which only Repair removes."""
 

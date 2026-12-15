@@ -58,10 +58,10 @@ rows = ["4+: {Shaken:token.shaken}"]
 race = "ork"
 name = "Clockwork Pet"
 models = [
-	"clockwork_pet",
+	"clockwork_pet","clockwork_pet","clockwork_pet",
 ]
 size = "tiny"
-cost.cp = 1
+cost.cp = 2
 armor = [3, 3, 3, 3]
 description = '''An are robotic clockwork pet.
 '''
@@ -763,6 +763,9 @@ args.N = 3
 [[models.grunt.assault.specials.ork_reroll]]
 args.N = 3
 
+[[models.grunt.assault.specials.ork_double]]
+
+
 [models.clockwork_pet]
 name = "Clockwork Pet"
 race = "ork"
@@ -771,7 +774,7 @@ equipment = []
 type = ["Mechanical", "Drone", "Walking"]
 
 [models.clockwork_pet.assault]
-strength = [2, 2, 2, 2]
+strength = [1, 1, 1, 1]
 strength_die = "6+"
 deflection = [2, 2, 2, 2]
 deflection_die = "-"
@@ -813,8 +816,11 @@ deflection_die = "6+"
 damage = "d6"
 ap = 2
 
+
 [[models.elite_ork_infantry.assault.specials.ork_reroll]]
 args.N = 3
+
+[[models.elite_ork_infantry.assault.specials.ork_double]]
 
 [[models.elite_ork_infantry.assault.specials.cunning_assault]]
 args.N = 3
@@ -840,6 +846,8 @@ ap = 2
 [[models.ork_infantry.assault.specials.ork_reroll]]
 args.N = 3
 
+[[models.ork_infantry.assault.specials.ork_double]]
+
 [[models.ork_infantry.assault.specials.cunning_assault]]
 args.N = 3
 
@@ -860,6 +868,8 @@ ap = 2
 
 [[models.ork_werewarg.assault.specials.ork_reroll]]
 args.N = 3
+
+[[models.ork_werewarg.assault.specials.ork_double]]
 
 [[models.ork_werewarg.assault.specials.cunning_assault]]
 args.N = 3
@@ -882,6 +892,8 @@ ap = "N/A"
 [[models.champion.assault.specials.ork_reroll]]
 args.N = 3
 
+[[models.champion.assault.specials.ork_double]]
+
 [[models.champion.assault.specials.cunning_assault]]
 args.N = 2
 
@@ -902,6 +914,8 @@ deflection = [2, 2, 1, 1]
 
 [[models.warg_rider.assault.specials.ork_reroll]]
 args.N = 3
+
+[[models.warg_rider.assault.specials.ork_double]]
 
 [[models.warg_rider.assault.specials.cunning_assault]]
 args.N = 4
@@ -929,6 +943,8 @@ deflection = [12, 2, 2, 2]
 [[models.battering_ram.assault.specials.ork_reroll]]
 args.N = 6
 
+[[models.battering_ram.assault.specials.ork_double]]
+
 [[models.battering_ram.assault.specials.non_front_ap]]
 args.N = 2
 
@@ -950,6 +966,8 @@ deflection = [0, 0, 0, 0]
 [[models.battlewagon.assault.specials.ork_reroll]]
 args.N = 3
 
+[[models.battlewagon.assault.specials.ork_double]]
+
 [models.bioengineered_ork]
 name = "BioEngineered Ork"
 race = "ork"
@@ -967,6 +985,8 @@ ap = 2
 
 [[models.bioengineered_ork.assault.specials.ork_reroll]]
 args.N = 3
+
+[[models.bioengineered_ork.assault.specials.ork_double]]
 
 [[models.bioengineered_ork.assault.specials.cunning_assault]]
 args.N = 2
@@ -994,6 +1014,8 @@ ap = 2
 [[models.elite_bioengineered_ork.assault.specials.ork_reroll]]
 args.N = 6
 
+[[models.elite_bioengineered_ork.assault.specials.ork_double]]
+
 [[models.elite_bioengineered_ork.assault.specials.cunning_assault]]
 args.N = 2
 
@@ -1015,6 +1037,8 @@ ap = 3
 [[models.ork_char_b1.assault.specials.ork_reroll]]
 args.N = 3
 
+[[models.ork_char_b1.assault.specials.ork_double]]
+
 [models.speedhead]
 name = "Speedhead"
 race = "ork"
@@ -1035,6 +1059,8 @@ args.N = 4
 
 [[models.speedhead.assault.specials.ork_reroll]]
 args.N = 6
+
+[[models.speedhead.assault.specials.ork_double]]
 
 [equipment]
 
