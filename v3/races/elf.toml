@@ -22,8 +22,11 @@ description = '''Huge regenerating Hydra with 1 major head and 6 minor heads, wi
 speed = "slow"
 movement_order = ["-", "-", "Chs"]
 
-[[units.elf_hydra.specials.regeneration]]
-variant = "heal_per_head"
+[[units.elf_hydra.specials.heal]]
+args.N = 6
+args.unit = "self"
+args.phase = "2nd Healing"
+text = "Instead of heal normal effect, you may regrow one head for 6points"
 
 [[units.elf_hydra.specials.heads]]
 variant = "six_minor_heads"

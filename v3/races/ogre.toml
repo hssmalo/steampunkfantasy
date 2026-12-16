@@ -6,6 +6,7 @@ description = "Ogres are large intelligent humanoids typically about 4m in heigh
 
 [units]
 
+
 [units.ogre_hydra]
 race = "ogre"
 name = "Ogre Hydra"
@@ -27,8 +28,12 @@ tip = '''Low range and slow is a bad combination, but if you manage to come with
 speed = "slow"
 movement_order = ["-", "-", "Flee"]
 
-[[units.ogre_hydra.specials.regeneration]]
-variant = "heal_per_head"
+[[units.ogre_hydra.specials.heal]]
+args.N = 6
+args.unit = "self"
+args.phase = "2nd Healing"
+text = "Instead of heal normal you may regrow one head for 6points"
+
 
 [[units.ogre_hydra.specials.heads]]
 variant = "six_minor_heads"
@@ -63,6 +68,14 @@ notes = [
 rows = [
 	"6+: Shaken",
 ]
+
+[units.ogre_hydra.damage_tables.Crew]
+rows = [
+     "8+: Kill one model (crew)",
+]
+
+notes = ["Unit is not destroyed even if it has no crew. You just cannot use the weapons wielded by the crew."]
+
 
 [units.ogre_infantry]
 race = "ogre"
