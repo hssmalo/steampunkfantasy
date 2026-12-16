@@ -4,7 +4,9 @@ A record of deliberate balance changes to the Race data in `races/`. It captures
 *why* a Unit, Model, Equipment, or Special was changed.
 
 | Date       | Race         | Description                                                                 | Why
-| 16.12.2026 | Elf,Ork,Ogre | Simplified regneration                                                      | To simplify and make more standar
+| 16.12.2026 | Abomination  | Frog Cavalry got Chs,Chs,Flee and Flee,Flee,Chs orders                      | Frogs needs something, and this could be a small addition.
+| 16.12.2026 | Abomination  | Added mind poison weapons that only effect shaken units                     | Abomination needed more craft options, and it sounded fun.
+| 16.12.2026 | Elf,Ork,Ogre | Simplified regeneration                                                     | To simplify and make more standard
 | 16.12.2026 | All          | Redo Shaken fire for infantry                                               | Limited actions while shaken are more fun.
 | 08.12.2026 | Abomination  | Removed Water Elemental Drone                                               | Did not fit the vibe of abomination.
 | 08.12.2026 | Abomination  | Added Dormant Alien Egg Implant                                             | Spawning Tiny Alien from dead bodies, which can be upgraded to assaults with bio units is way to fun.

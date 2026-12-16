@@ -282,9 +282,6 @@ args.N = 2
 args.N = 1
 args.M = 6
 
-[[units.abomination_infantry.specials.fire_order]]
-text = "If given additional tentacle weapons, they fire simultaneously with other weapons on regular Fire(s) order, not Fire(b) order"
-
 [units.abomination_infantry.orders.fire]
 still = [
 	["Fire(b)", "Fire"],
@@ -599,7 +596,9 @@ fast = [
 	["360°", "F", "F"],
 	["F", "F", "360°"],
 	["F", "360°", "F"],
-	["F", "B", "-"]
+	["F", "B", "-"],
+	["Flee", "Flee", "Chs"],
+	["Chs", "Chs", "Flee"]
 ]
 slow = [["360°", "A", "F"], ["B", "360°", "-"], ["360°", "F", "360°"]]
 still = [["360°", "A", "F"], ["360°", "360°", "360°"]]
@@ -1237,18 +1236,53 @@ variant = "fire_n_times"
 [[equipment.double_barreled_oversized_musket.range.specials.range_gear_disruption]]
 args.N = 6
 
-[equipment.tentacle_dart]
-name = "Tentacle Dart"
+[equipment.raypistol_mind_poison]
+name = "Raypistol Mind Poison"
 race = "abomination"
 cost.cp = 4
 upgrade_all = true
 requires = [["Tentacles:1"], ["type:Infantry", "type:Cavalry"]]
 
-[equipment.tentacle_dart.range]
+[equipment.raypistol_mind_poison.range]
 range = 2
 angle = [true, true, true, true]
-damage = "d6-2"
-ap = 1
+damage = "N/A"
+ap = "N/A"
+
+[[equipment.raypistol_mind_poison.range.specials.range_extra_damage]]
+args.version = "token.poison"
+args.N = 4
+text = "Only apply to shaken units"
+
+
+[[equipment.raypistol_mind_poison.range.specials.order]]
+text = "Always treated as loaded, fire in both gunnery phases independent of other weapons"
+
+
+[equipment.rayrifle_mind_poison]
+name = "Rayrifle Mind Poison"
+race = "abomination"
+cost.cp = 4
+upgrade_all = true
+requires = [["Tentacles:2"], ["type:Infantry"]]
+
+[equipment.rayrifle_mind_poison.range]
+range = 6
+angle = [true, true, true, true]
+damage = "N/A"
+ap = "N/A"
+
+[[equipment.rayrifle_mind_poison.range.specials.range_extra_damage]]
+args.version = "token.poison"
+args.N = 4
+text = "Only apply to shaken units"
+
+
+[[equipment.rayrifle_mind_poison.range.specials.order]]
+text = "Loaded when main weapon is loaded. Fire with Fire(s) order."
+
+
+
 
 
 [equipment.shriek]
