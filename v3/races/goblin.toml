@@ -35,6 +35,8 @@ tip = '''These are cheap and durable infantry which you may use to swarm the ene
 [units.goblin_infantry.shaken]
 speed = "sneak"
 movement_order = ["-", "-", "Flee"]
+fire_order = "If loaded, you must fire (standard arrow) at closest enemy if able."
+
 
 #sneak: +1 to hit, 0 to be hit
 [[units.goblin_infantry.specials.to_hit]]

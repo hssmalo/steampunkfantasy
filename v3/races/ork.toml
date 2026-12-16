@@ -21,6 +21,8 @@ description = "Bloodthirsty ork in leather rags wielding a napoleonic style musk
 [units.ork_infantry.shaken]
 speed = "slow"
 movement_order = ["-", "-", "Chs"]
+fire_order = "If loaded, you must fire at closest enemy if able. Cannot load or aim, looses aim if it had"
+
 
 [[units.ork_infantry.specials.to_hit]]
 args.ability = "ability.take_cover"

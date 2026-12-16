@@ -533,8 +533,10 @@ args.speed = "speed.crawl"
 args.N = 2
 
 [units.darkelf_infantry.shaken]
-speed = "slow"
-movement_order = ["-", "-", "Flee"]
+speed = "still"
+movement_order = ["-", "-", "-"]
+fire_order = "If loaded, you must fire at closest enemy if able. Cannot load or aim, looses aim if it had"
+
 
 [units.darkelf_infantry.orders.movement]
 slow = [
@@ -715,8 +717,11 @@ args.speed = "speed.crawl"
 args.N = 2
 
 [units.roboprosthetic_darkelf.shaken]
-speed = "slow"
-movement_order = ["-", "-", "Flee"]
+speed = "still"
+movement_order = ["-", "-", "-"]
+fire_order = "If loaded, you must fire at closest enemy if able. Cannot load or aim, looses aim if it had"
+
+
 
 [units.roboprosthetic_darkelf.orders.movement]
 slow = [

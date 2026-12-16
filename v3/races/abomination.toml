@@ -271,8 +271,7 @@ description = '''An abomination is an humanoid creature with 4 tentacles and two
 [units.abomination_infantry.shaken]
 speed = "still"
 movement_order = ["-", "-", "-"]
-fire_order = "If loaded, you must fire at closest enemy, but looses aim if it had. Cannot load or aim"
-
+fire_order = "If loaded, you must fire at closest enemy if able. Cannot load or aim, looses aim if it had"
 
 [[units.abomination_infantry.specials.to_hit]]
 args.ability = "ability.take_cover"

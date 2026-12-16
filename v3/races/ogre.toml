@@ -86,8 +86,9 @@ size = "large"
 cost.mp = 16
 
 [units.ogre_infantry.shaken]
-speed = "slow"
-movement_order = ["-", "-", "Flee"]
+speed = "still"
+movement_order = ["-", "-", "-"]
+fire_order = "If loaded, you must fire at closest enemy if able. Cannot load or aim, looses aim if it had"
 
 [[units.ogre_infantry.specials.to_hit]]
 args.ability = "ability.take_cover"
@@ -141,8 +142,8 @@ cost.cp = 16
 armor = [3, 3, 0, 0]
 
 [units.ogre_robot.shaken]
-speed = "slow"
-movement_order = ["-", "-", "Flee"]
+speed = "still"
+movement_order = ["-", "-", "-"]
 
 [[units.ogre_robot.specials.to_hit]]
 args.ability = "ability.take_cover"
@@ -187,8 +188,7 @@ lore = '''For the ogre it is viewed as a cute kitten, with useful properties by 
 
 [units.pet_panther.shaken]
 speed = "slow"
-movement_order = ["-", "-", "Flee"]
-comment = "If sharing a hex with an Infantry, you may give the pet follow orders even while shaken"
+movement_order = ["-", "-", "Follow"]
 
 [[units.pet_panther.specials.pet]]
 text = "If in a hex with either an Infantry (a unit with an model with tag Infantry), you may order it to follow the movement orders and follow. If so it gets the same speed as the Infantry."
@@ -252,6 +252,8 @@ cost.xp = 16
 [units.ogre_assault_scout.shaken]
 speed = "slow"
 movement_order = ["-", "-", "Flee"]
+fire_order = "If loaded, you must fire at closest enemy if able. Cannot load or aim, looses aim if it had"
+
 
 [[units.ogre_assault_scout.specials.to_hit]]
 args.ability = "ability.take_cover"
@@ -316,6 +318,8 @@ cost.xp = 96
 [units.cyclops.shaken]
 speed = "slow"
 movement_order = ["-", "-", "Flee"]
+fire_order = "If you have not thrown boulder bomb, you must do with center at closest enemy. If you have, but regular weapon is loaded you must fire at closest enemy. Cannot load or aim, looses aim if it had"
+
 
 [units.cyclops.orders.fire]
 still = [

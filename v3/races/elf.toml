@@ -79,8 +79,9 @@ description = '''An elegant elf wielding a ww1 style rifle, aiming towards you.
 '''
 
 [units.elf_infantry.shaken]
-speed = "slow"
-movement_order = ["-", "-", "Flee"]
+speed = "still"
+movement_order = ["-", "-", "-"]
+fire_order = "If loaded, you must fire at closest enemy if able. Cannot load or aim, looses aim if it had"
 
 [[units.elf_infantry.specials.to_hit]]
 args.ability = "ability.take_cover"
@@ -135,7 +136,7 @@ description = '''An elegant elf wielding an steampunk bow. The bow has some cloc
 [units.elf_archer.shaken]
 speed = "slow"
 movement_order = ["-", "-", "Flee"]
-fire_order = "Shaken Fire: if loaded, you must fire at closest enemy. May Load, but may not aim"
+fire_order = "Shaken Fire: you must fire standard arrow at closest enemy. May not aim"
 
 [[units.elf_archer.specials.to_hit]]
 args.ability = "ability.take_cover"
@@ -487,7 +488,7 @@ args.N = 3
 [units.bear_rider.shaken]
 speed = "slow"
 movement_order = ["-", "-", "Flee"]
-fire_order = "Shaken Fire: if loaded, you must fire at closest enemy. May Load, but may not aim"
+fire_order = "Shaken Fire: if loaded, you must fire at closest enemy if able. May not Load or aim"
 
 [units.bear_rider.orders.fire]
 still = [["-", "Fire"], ["-", "Load"], ["-", "Aim"]]
@@ -538,7 +539,7 @@ text = "Flame arrow fires every gunnery phase independent of gatling gun. Flame 
 [units.dire_polar_bear_riders.shaken]
 speed = "slow"
 movement_order = ["-", "-", "Flee"]
-fire_order = "Shaken Fire: if loaded, you must fire all weapons at closest enemy. May Load, but may not aim"
+fire_order = "Shaken Fire: if loaded, you must fire all weapons at closest enemy. May not Load or aim"
 
 [units.dire_polar_bear_riders.orders.fire]
 still = [["-", "Fire"], ["-", "Load"], ["-", "Aim"]]
@@ -585,7 +586,7 @@ description = '''An elegant armored elf riding on an armored unicorn. The elf is
 [units.armored_unicorn_rider.shaken]
 speed = "slow"
 movement_order = ["-", "-", "Flee"]
-fire_order = "Shaken Fire: if loaded, you must fire at closest enemy."
+fire_order = "Shaken Fire: if loaded, you must fire at closest enemy if able."
 
 
 [[units.armored_unicorn_rider.specials.resistance]]
@@ -1453,7 +1454,7 @@ args.N = 2
 [units.eagle_rider.shaken]
 speed = "slow"
 movement_order = ["-", "-", "Flee"]
-fire_order = "Shaken Fire: if loaded, you must fire AT-rifle at closest enemy. May Load, but may not aim"
+fire_order = "Shaken Fire: if loaded, you must fire AT-rifle at closest enemy. May not load or aim"
 
 
 

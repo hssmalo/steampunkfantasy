@@ -21,8 +21,9 @@ cost.mp = 16
 description = "Dwarf infantry wielding a musket"
 
 [units.dwarf_infantry.shaken]
-speed = "slow"
-movement_order = ["-", "-", "Flee"]
+speed = "still"
+movement_order = ["-", "-", "-"]
+fire_order = "If loaded, you must fire at closest enemy, but looses aim if it had. Cannot load or aim"
 
 [[units.dwarf_infantry.specials.resistance]]
 args.version = "resistance_type.poison"
@@ -72,8 +73,9 @@ description = '''Two Twin Dwarfs in heavy armor fighting side by side wielding a
 '''
 
 [units.dwarf_brother_in_arms.shaken]
-speed = "slow"
-movement_order = ["-", "-", "Flee"]
+speed = "still"
+movement_order = ["-", "-", "-"]
+fire_order = "If loaded, you must fire at closest enemy, but looses aim if it had. Cannot load or aim"
 
 [[units.dwarf_brother_in_arms.specials.resistance]]
 args.version = "resistance_type.poison"
@@ -134,7 +136,9 @@ description = '''A dwarf in steampunk powerarmor wielding a multibarreled heavy 
 
 [units.steampowerarmor.shaken]
 speed = "slow"
-movement_order = ["-", "-", "Flee"]
+movement_order = ["-", "-", "-"]
+fire_order = "If loaded, you must fire at closest enemy, but looses aim if it had. Cannot load or aim"
+
 
 [[units.steampowerarmor.specials.resistance]]
 args.version = "resistance_type.poison"
