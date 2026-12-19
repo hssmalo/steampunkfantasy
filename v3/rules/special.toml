@@ -21,6 +21,13 @@ effect = "Each natural 6 rolled in assault count as 2 hits."
 [special.ork_reroll.variables]
 N = { type = "int" }
 
+
+[special.unused_spawn_vp]
+name = "Unused Spawn Vp"
+slots = ["unit"]
+effect = "If unit is destroyed before it uses its spawn effect, count the spawned unit as killed for victory points in addition to the vicotry points scored for destroying this unit."
+
+
 [special.no_surviving_vp]
 name = "No Surviving VP"
 slots = ["unit"]
@@ -124,7 +131,7 @@ effect = "The target gets one {version}."
 version = { type = "ref", namespaces = ["token", "damage_type"] }
 
 [special.range_extra_damage.variants]
-choose_hex_acid = "Choose one hex within normal range. Automatically consider all units in the hex hit. Give all units in the hex acid if it is at point blank range, and minor acid otherwise."
+choose_hex_acid = "Choose one hex within normal range. Area 1+. Units hit gets acid if it is at point blank range, and minor acid otherwise."
 no_regular_damage = "No regular damage."
 
 
@@ -332,6 +339,7 @@ effect = """Repair only works on mechanical and drone units. You have {N} points
 - Extinguish one fire. Cost 3.
 - Remove 1 critical damage effect. Cost 3.
 - Downgrade one acid to minor acid. Cost 4.
+- Repair one point of damaged armor. Cost 4.
 """
 see_also = ["token.minor_acid", "token.acid", "token.fire", "token.shaken", "token.disabled_repair"]
 todo = "Some Race grants scale {N} with the number of alive models, which no scalar type can express: those instances carry the formula as text. The `formula` type now exists (ADR 0027); decide whether these instances should use it."

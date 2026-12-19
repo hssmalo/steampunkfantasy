@@ -5,6 +5,7 @@ captures *why* a rule was changed.
 
 | Date | Description | Why |
 | ---------- | ------------------------------ | ------------------------------ |
+| 19.12.2026 | Can not repair damage armor | Changes to minor acid makes it far more common, and repair 4 is now a counter.
 | 23.11.2026 | Insanity token makes it more difficult to remove shaken token | To make insanity stronger
 | 23.11.2026 | Minor acid reduces armor and increases damage | To make acid worse versus armored units
 | 21.11.2026 | A Bleed no longer ignores Bleed its own damage would cause: it is raised to the larger Bleed instead | A big wound reopening a small one should make it worse. Bleed still never causes a new Bleed Token |

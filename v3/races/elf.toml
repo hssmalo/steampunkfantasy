@@ -4,7 +4,44 @@
 name = "Elf"
 description = '''Elf are elegant and approximately 2m in height'''
 
+[spawns.elf_at_gun]
+unit = "elf_at_gun"
+
 [units]
+
+[units.elf_at_gun]
+race = "dwarf"
+name = "Elf AT-gun"
+models = ["elf_at_gun"]
+size = "large"
+armor = [6, 0, 0, 0]
+cost.vpm = 24
+description = '''An Anti-tank gun on wheels ready to fire. On the side there are four elf standing.
+'''
+
+[units.elf_at_gun.shaken]
+speed = "still"
+movement_order = ["-", "-", "-"]
+
+[units.elf_at_gun.orders.movement]
+slow = [["-", "360°", "-"], ["-", "-", "B"]]
+still = [["-", "-", "A[slow]"], ["-", "-", "-"]]
+
+[units.elf_at_gun.orders.fire]
+still = [["Fire", "-"], ["Load", "-"], ["Aim", "-"]]
+
+[units.elf_at_gun.damage_tables.Regular]
+rows = [
+	"1-3: +1 to future damage",
+	"4-6: As 1-3, Shaken",
+	"7+: Unit Destroyed"
+]
+
+[units.elf_at_gun.damage_tables.Psychic]
+rows = [
+	"5+: Shaken",
+]
+
 
 [units.elf_hydra]
 race = "elf"
@@ -235,6 +272,9 @@ args.ability = "ability.take_cover"
 args.speed = "speed.still"
 args.N = 3
 
+[[units.elf_scout.specials.forward_position]]
+args.N = 1
+
 [units.elf_scout.orders.fire]
 still = [
 	["-", "Fire"],
@@ -284,6 +324,9 @@ movement_order = ["-", "-", "Flee"]
 args.ability = "ability.take_cover"
 args.speed = "speed.still"
 args.N = 3
+
+[[units.elite_elf_scout.specials.forward_position]]
+args.N = 1
 
 [[units.elite_elf_scout.specials.to_hit]]
 args.ability = "ability.camouflage"
@@ -614,12 +657,6 @@ text = "Grants Psychic resistance 1 to the other unit in this hex"
 variant = "remove_shaken_in_hex"
 
 [[units.armored_unicorn_rider.specials.heal]]
-args.N = 3
-args.unit = "self"
-args.phase = "1st Healing"
-text = "Either this healing or the other, never both"
-
-[[units.armored_unicorn_rider.specials.heal]]
 args.N = 2
 args.unit = "any"
 args.phase = "1st Healing"
@@ -843,6 +880,26 @@ rows = [
 ]
 
 [models]
+
+[models.elf_at_gun]
+name = "Elf AT-gun"
+race = "elf"
+equipment_limit = []
+equipment = ["main_tank_gun"]
+type = ["Bio", "Towed", "Open Vehicle", "AT Gun"]
+
+
+
+[models.elf_at_gun.assault]
+strength = [1, 0, 0, 0]
+strength_die = "t+"
+deflection = [0, 0, 0, 0]
+deflection_die = "n.a"
+damage = "d6-2"
+ap = 2
+
+[[models.elf_at_gun.assault.specials.retreat]]
+text = "Is automatically destroyed if forced to retreat in an assault"
 
 [models.e34]
 name = "E34"
@@ -1135,9 +1192,6 @@ equipment_limit = ["Independent:∞"]
 equipment = [
 	"sniper_rifle_free",
 	"heavy_mortar",
-	"towed_main_gun",
-	"thunderroar",
-	"light_mortar",
 ]
 type = ["Bio", "Cavalry", "Walking"]
 
@@ -1205,10 +1259,10 @@ type = ["Bio", "Cavalry", "Flying", "Walking"]
 args.ability = "ability.good_shot"
 
 [models.eagle_rider.assault]
-strength = [6, 6, 6, 4]
-strength_die = "3+"
-deflection = [2, 2, 2, 1]
-deflection_die = "3+"
+strength = [12, 12, 12, 8]
+strength_die = "5+"
+deflection = [4, 4, 4, 2]
+deflection_die = "5+"
 damage = "d6-1"
 ap = 3
 
@@ -1322,12 +1376,18 @@ size = "huge"
 cost.mp = 8
 cost.xp = 48
 cost.cp = 48
+cost.vpm = -24
 description = '''A sauropod dinosaur with elves riding on its back and head. The elves are tiny compared to the sauropod dinosaur. Sauropod is a plant eating dinosaur with long necks and walking on 4 legs. On the dinosaurs head is an elf sniper aiming towards you. On the back of the dinosaur is a huge mortar. Behind the dinosaur it is towing a big napoleonic steampunk cannon. The cannon points backwards.'''
 
+[[units.sauropod_riders.specials.spawn]]
+args.spawn = "elf_at_gun"
+text = "Once per game, in any movement phase, place an elf AT gun in the hex behind the Sauropod pointing away from it."
+
+[[units.sauropod_riders.specials.unused_spawn_vp]]
 
 [[units.sauropod_riders.specials.resistance]]
 args.version = "resistance_type.poison"
-args.N = 4
+args.N = 3
 
 [[units.sauropod_riders.specials.fire_order]]
 variant = "fire_and_load_simultaneously"
@@ -1382,7 +1442,7 @@ description = '''Oliphant is a big elephant with a platform on top where there a
 
 [[units.armored_oliphant_riders.specials.resistance]]
 args.version = "resistance_type.poison"
-args.N = 2
+args.N = 3
 
 [[units.armored_oliphant_riders.specials.fire_order]]
 text = "The Crew fires a bow or Throw grenade with Fire(c) orders, while aim(g) is for the gatling gun only, while Fire(gc) means both gatlling gun and Crew fire simulatiniously. Only the gatling gun needs to ammo."
@@ -1452,7 +1512,7 @@ description = '''An elegant elf riding a giant eagle. The elf is wielding an ant
 
 [[units.eagle_rider.specials.resistance]]
 args.version = "resistance_type.poison"
-args.N = 2
+args.N = 3
 
 [units.eagle_rider.shaken]
 speed = "slow"
@@ -1632,9 +1692,6 @@ ap = 4
 [[equipment.twin_guns.range.specials.multiple_shots]]
 args.N = 2
 variant = "fire_n_times"
-
-[[equipment.twin_guns.range.specials.bonus]]
-text = "Double AP (+2 instead of +1) and Damage (+2 instead of +1) bonuses at point blank range"
 
 [equipment.twin_rifle]
 name = "Twin Rifle"
@@ -2175,11 +2232,15 @@ requires = []
 range = 3
 angle = [true, true, false, false]
 damage = "d6"
-ap = "5"
+ap = 5
 
 [[equipment.heavy_mortar.range.specials.area]]
 text = "Chose one hex within normal range: Wide Blast Radius[1]: target all hexes within range 1 of chosen hex."
 args.N = 4
+
+[[equipment.heavy_mortar.range.specials.bonus]]
+text = "If you have an aim token when firing this weapon, count as if targeting the weakest point of enemy armor. In addition, reroll damage (choosing the higher damage roll)."
+
 
 [equipment.deflection_field]
 name = "Deflection Field"
