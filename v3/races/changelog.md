@@ -4,6 +4,7 @@ A record of deliberate balance changes to the Race data in `races/`. It captures
 *why* a Unit, Model, Equipment, or Special was changed.
 
 | Date       | Race         | Description                                                                 | Why
+|20.12.2026  | All          | Modification of damage tables                                               | Used simulator to balance damage tables.
 |19.12.2026  | Elf          | Eagle Rider: doubled assault strength and deflection, but 5+ to hit.        | Same as all other elves, easier to remember.
 |19.12.2026  | Elf          | Minor cavalry got poison resistance 2, major 3                              | Easier to remember.
 |19.12.2026  | Elf          | Sauropod Rider: got Elf AT gun spawn                                        | Makes more sense.

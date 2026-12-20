@@ -31,7 +31,7 @@ args.N = 3
 
 [[units.dwarf_infantry.specials.resistance]]
 args.version = "resistance_type.fire"
-args.N = 2
+args.N = 1
 
 [[units.dwarf_infantry.specials.to_hit]]
 args.ability = "ability.take_cover"
@@ -83,7 +83,7 @@ args.N = 3
 
 [[units.dwarf_brother_in_arms.specials.resistance]]
 args.version = "resistance_type.fire"
-args.N = 2
+args.N = 1
 
 [[units.dwarf_brother_in_arms.specials.to_hit]]
 args.ability = "ability.take_cover"
@@ -146,7 +146,7 @@ args.N = 3
 
 [[units.steampowerarmor.specials.resistance]]
 args.version = "resistance_type.fire"
-args.N = 2
+args.N = 1
 
 [[units.steampowerarmor.specials.to_hit]]
 args.ability = "ability.steady"
@@ -176,8 +176,8 @@ still = [
 
 [units.steampowerarmor.damage_tables.Regular]
 rows = [
-	"1-2: Bleed[4]",
-	"3-5: Kill 1 model",
+	"1: Bleed[4]",
+	"2-5: Kill 1 model",
 	"6-9: Kill 1 model, roll d6 psychic damage",
 	"10+: Unit destroyed",
 ]
@@ -419,7 +419,7 @@ movement_order = ["-", "-", "-"]
 
 [[units.dw42.specials.resistance]]
 args.version = "resistance_type.fire"
-args.N = 2
+args.N = 1
 
 [[units.dw42.specials.immunity]]
 args.feature = "damage_type.poison"
@@ -501,7 +501,7 @@ text = "The unit loses its aim when it moves away from the hex it aimed from"
 
 [[units.zap.specials.resistance]]
 args.version = "resistance_type.fire"
-args.N = 2
+args.N = 1
 
 [[units.zap.specials.immunity]]
 args.feature = "damage_type.poison"

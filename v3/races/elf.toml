@@ -548,7 +548,7 @@ still = [["360°", "A", "F"]]
 rows = [
 	"1-2: Bleed[4]",
 	"3-4: Bleed[6]",
-	"5-7: Bleed[6], +1 to future damage",
+	"5-7: Bleed[8], +1 to future damage",
 	"8-10: +2 to future damage, Bleed[6], d6 psychic damage",
 	"11+: Unit destroyed",
 ]
@@ -602,8 +602,8 @@ still = [["360°", "A", "F"]]
 rows = [
 	"1-2: Bleed[4]",
 	"3-4: Bleed[6]",
-	"5-7: Bleed[6], +1 to future damage",
-	"8-10: +2 to future damage, Bleed[6], d6 psychic damage",
+	"5-7: Bleed[8], +1 to future damage",
+	"8-11: +2 to future damage, Bleed[6], d6 psychic damage",
 	"12+: Unit destroyed",
 ]
 notes = [
@@ -744,11 +744,16 @@ slow = [["360°", "A", "F"], ["B", "360°", "-"]]
 still = [["A+(A)", "360°+(F)", "F"]]
 
 [units.pachycephalosaurus_riders.damage_tables.Regular]
+#rows = [
+#        "1: Bleed[4]",
+#	"2-3: Bleed[6]",
+#	"4-5: Bleed[8]",
+#	"6+: Kill 1 model, d4 psychic damage",
+#]
+
 rows = [
-        "1: Bleed[4]",
-	"2-3: Bleed[6]",
-	"4-5: Bleed[8]",
-	"6+: Kill 1 model, d4 psychic damage",
+        "1-3: Bleed[4]",
+	"4+: Kill 1 model, d4 psychic damage",
 ]
 notes = [
 	"Bleed does not cause more {Bleed:token.bleed}. If a Bleed[N] would cause a Bleed[M] and M is higher than N, it is raised to Bleed[M] instead.",
@@ -920,7 +925,7 @@ ap = 3
 name = "Elf Hydra"
 race = "elf"
 equipment_limit = ["Independent:∞"]
-equipment = ["acid_breath", "poison_spit"]
+equipment = ["acid_spit", "poison_spit"]
 type = ["Bio", "Cavalry", "Walking"]
 
 [models.elf_hydra.assault]
@@ -1414,17 +1419,17 @@ rows = ["1-2: Bleed[4]",
 	"5-6: Bleed[8]",
 	"7-8: Bleed[10], +1 to future damage",
 	"9-10: Bleed[12], +1 to future damage",
-	"11-19: As 9-10, d8 psychic damage",
+	"11-19: As 9-10, d6 psychic damage",
 	"20+: Unit destroyed",
 ]
+
 notes = [
-	"Amplify bleeding: Bleed[4] becomes Bleed[6], Bleed[6] becomes Bleed[8] etc up to max Bleed[12].",
-	"Bleed does not cause more {Bleed[4]:token.bleed}",
+	"Bleed does not cause more {Bleed:token.bleed}. If a Bleed[N] would cause a Bleed[M] and M is higher than N, it is raised to Bleed[M] instead.",
 ]
 
 [units.sauropod_riders.damage_tables.Psychic]
 rows = [
-	"8+: Shaken",
+	"6+: Shaken",
 ]
 
 [units.armored_oliphant_riders]
@@ -1477,8 +1482,8 @@ fast = [
 [units.armored_oliphant_riders.damage_tables.Regular]
 rows = [
         "2: Bleed[4]",
-	"3-5: Bleed[6]",
-	"6: Bleed[8]",
+	"3-4: Bleed[6]",
+	"5-6: Bleed[8], d6 psychic damage",
 	"7: Bleed[10], d6 psychic damage",
 	"8+: Unit destroyed",
 ]
@@ -1711,22 +1716,22 @@ variant = "fire_n_times_same_target"
 [[equipment.twin_rifle.unit_specials.side_weapon]]
 text = "Twin Rifle fires in the same direction as the Main Tank Gun, and is always treated as loaded as long as the Main Tank gun is loaded"
 
-[equipment.acid_breath]
-name = "Acid Breath"
+[equipment.acid_spit]
+name = "Acid Spit"
 race = "elf"
 requires = []
 
-[equipment.acid_breath.range]
+[equipment.acid_spit.range]
 range = 2
 angle = [true, true, false, false]
 damage = "-"
 ap = "N/A"
 
-[[equipment.acid_breath.range.specials.range_extra_damage]]
+[[equipment.acid_spit.range.specials.range_extra_damage]]
 args.version = "token.acid"
 variant = "choose_hex_acid"
 
-[[equipment.acid_breath.range.specials.range_extra_damage]]
+[[equipment.acid_spit.range.specials.range_extra_damage]]
 args.version = "token.minor_acid"
 
 [equipment.poison_spit]

@@ -298,9 +298,10 @@ fast = [
 ]
 
 [units.ogre_assault_scout.damage_tables.Regular]
-rows = [
-	"2-6: Bleed[8]",
-	"7-8: As 2-6, +1 to future damage",
+rows = ["1-2: Bleed[4]",
+        "3-4: Bleed[6]",
+	"5-6: Bleed[8]",
+	"7-8: Bleed[10], +1 to future damage",
 	"9+: Unit destroyed",
 ]
 notes = [
@@ -847,7 +848,7 @@ args.M = 1
 name = "Ogre Hydra"
 race = "ogre"
 equipment_limit = ["Independent:∞"]
-equipment = ["acid_breath", "poison_spit"]
+equipment = ["acid_spit", "poison_spit"]
 type = ["Bio", "Cavalry", "Walking"]
 
 [models.ogre_hydra.assault]
@@ -1358,22 +1359,22 @@ requires = [["Reserve Melee:1"], ["type:Scout", "type:Infantry"]]
 damage.replace = "d8 + d6 Psychic damage"
 ap.replace = 5
 
-[equipment.acid_breath]
-name = "Acid Breath"
+[equipment.acid_spit]
+name = "Acid Spit"
 race = "ogre"
 requires = []
 
-[equipment.acid_breath.range]
+[equipment.acid_spit.range]
 range = 2
 angle = [true, true, false, false]
 damage = "-"
 ap = "N/A"
 
-[[equipment.acid_breath.range.specials.range_extra_damage]]
+[[equipment.acid_spit.range.specials.range_extra_damage]]
 args.version = "token.acid"
 variant = "choose_hex_acid"
 
-[[equipment.acid_breath.range.specials.range_extra_damage]]
+[[equipment.acid_spit.range.specials.range_extra_damage]]
 args.version = "token.minor_acid"
 
 [equipment.poison_spit]
