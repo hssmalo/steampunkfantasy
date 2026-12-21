@@ -204,3 +204,12 @@ def test_a_round_with_no_survivors_has_no_survivor_means() -> None:
     report = simulate(_scenario({"Regular": ["1+: Unit destroyed"]}), runs=5, seed=1)
     assert report.per_round[0].alive == 0
     assert report.per_round[0].surviving is None
+
+
+def test_a_temporarily_killed_unit_survives_with_its_tokens() -> None:
+    dazed = PlaceToken(name="dazed")
+    scenario = _scenario({"Regular": ["1+: Temporarily kill 4 models"]}, tokens=[dazed])
+    report = simulate(scenario, runs=5, seed=1)
+    final = report.per_round[0]
+    assert (final.models, final.alive) == (0, 1)
+    assert _surviving(final).tokens == {"dazed": 1.0}
