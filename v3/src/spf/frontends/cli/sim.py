@@ -33,6 +33,7 @@ NOT_ROLLED = "\N{EM DASH}"
 """The Row and Hits of a Heal or Repair Instance under Not simulated."""
 NO_SURVIVORS = "\N{EM DASH}"
 """What a mean over the surviving Units shows when every Unit is destroyed."""
+SURVIVOR_CAPTION = "Future and Tokens: mean over surviving Units"
 
 
 def add_commands(app: cyclopts.App) -> None:
@@ -349,6 +350,8 @@ def _unit_lines(
         *tokens,
         title="Mean state at the end of the last Round",
         title_justify="left",
+        caption=SURVIVOR_CAPTION,
+        caption_justify="left",
     )
     numbers = [[str(n)] for n in positions] if positions is not None else None
     for i, (report, final) in enumerate(zip(reports, finals, strict=True)):
@@ -452,16 +455,20 @@ def print_report(report: DamageReport) -> None:
     per_round = Table(
         "Round",
         "Models",
+        "Alive",
         "Future",
         "Future Crew",
         *tokens,
         title="Mean state at the end of each Round",
         title_justify="left",
+        caption=SURVIVOR_CAPTION,
+        caption_justify="left",
     )
     for summary in report.per_round:
         per_round.add_row(
             str(summary.round),
             f"{summary.models:.2f}",
+            f"{summary.alive:.1%}",
             *_survivor_cells(summary, tokens),
         )
     stdout.print(per_round)

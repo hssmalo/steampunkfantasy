@@ -192,3 +192,15 @@ def test_a_destroyed_unit_leaves_nothing_in_the_means() -> None:
     assert _surviving(report.per_round[0]) == SurvivorMeans(
         future=1.0, future_crew=1.0, tokens={"dazed": 2.0}
     )
+
+
+def test_each_round_reports_the_share_of_units_alive() -> None:
+    scenario = _scenario({"Regular": ["1-3: Dazed", "4+: Unit destroyed"]})
+    report = simulate(scenario, runs=40, seed=1)
+    assert report.per_round[0].alive == 1 - report.p_destroyed
+
+
+def test_a_round_with_no_survivors_has_no_survivor_means() -> None:
+    report = simulate(_scenario({"Regular": ["1+: Unit destroyed"]}), runs=5, seed=1)
+    assert report.per_round[0].alive == 0
+    assert report.per_round[0].surviving is None

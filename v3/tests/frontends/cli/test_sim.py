@@ -168,7 +168,7 @@ def test_an_unparsed_stretch_is_colored() -> None:
 
 def _round(**tokens: float) -> RoundSummary:
     surviving = SurvivorMeans(future=0.0, future_crew=0.0, tokens=tokens)
-    return RoundSummary(round=0, models=1.0, surviving=surviving)
+    return RoundSummary(round=0, models=1.0, alive=1.0, surviving=surviving)
 
 
 def test_token_columns_order_strengths_by_size() -> None:

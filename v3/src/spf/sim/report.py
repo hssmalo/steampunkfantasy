@@ -40,6 +40,8 @@ class RoundSummary:
     round: int
     models: float
     """Mean Models alive over every run, a destroyed Unit counting as none."""
+    alive: float
+    """The share of runs whose Unit is not destroyed."""
     surviving: SurvivorMeans | None
     """Means over the runs whose Unit is not destroyed; `None` when there are none."""
 
@@ -108,13 +110,13 @@ def _summaries(results: list[RunResult]) -> list[RoundSummary]:
             result.snapshots[min(index, len(result.snapshots) - 1)]
             for result in results
         ]
+        survivors = [snapshot for snapshot in snapshots if not snapshot.destroyed]
         summaries.append(
             RoundSummary(
                 round=index,
                 models=sum(snapshot.models for snapshot in snapshots) / len(snapshots),
-                surviving=_survivor_means(
-                    [snapshot for snapshot in snapshots if not snapshot.destroyed]
-                ),
+                alive=len(survivors) / len(snapshots),
+                surviving=_survivor_means(survivors),
             )
         )
     return summaries
