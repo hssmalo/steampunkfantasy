@@ -160,6 +160,7 @@ class Snapshot:
     """The Unit at the end of a Round: Models alive and every Token count."""
 
     destroyed: bool
+    """A destroyed Unit's Tokens are kept as they were; the report leaves it out."""
     models: int
     future: int
     future_crew: int

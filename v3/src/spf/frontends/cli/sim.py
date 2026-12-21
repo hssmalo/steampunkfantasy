@@ -34,6 +34,8 @@ NOT_ROLLED = "\N{EM DASH}"
 NO_SURVIVORS = "\N{EM DASH}"
 """What a mean over the surviving Units shows when every Unit is destroyed."""
 SURVIVOR_CAPTION = "Future and Tokens: mean over surviving Units"
+"""Says under a mean-state table which of its columns are taken over survivors."""
+_SURVIVOR_COLUMNS = ("Future", "Future Crew")
 
 
 def add_commands(app: cyclopts.App) -> None:
@@ -345,8 +347,7 @@ def _unit_lines(
         "Models lost",
         "Round",
         "Models",
-        "Future",
-        "Future Crew",
+        *_SURVIVOR_COLUMNS,
         *tokens,
         title="Mean state at the end of the last Round",
         title_justify="left",
@@ -456,8 +457,7 @@ def print_report(report: DamageReport) -> None:
         "Round",
         "Models",
         "Alive",
-        "Future",
-        "Future Crew",
+        *_SURVIVOR_COLUMNS,
         *tokens,
         title="Mean state at the end of each Round",
         title_justify="left",
@@ -520,7 +520,7 @@ def _survivor_cells(summary: RoundSummary, tokens: list[str]) -> list[str]:
     """Show Future, Future Crew and each Token, or `NO_SURVIVORS` in every cell."""
     means = summary.surviving
     if means is None:
-        return [NO_SURVIVORS] * (2 + len(tokens))
+        return [NO_SURVIVORS] * (len(_SURVIVOR_COLUMNS) + len(tokens))
     return [
         f"{means.future:.2f}",
         f"{means.future_crew:.2f}",

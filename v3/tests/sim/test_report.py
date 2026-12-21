@@ -7,6 +7,8 @@ whatever the dice do.
 from collections.abc import Mapping
 from dataclasses import replace
 
+import pytest
+
 from spf.schemas.type_aliases import DamageTable, DamageTableName
 from spf.sim.dice import Dice
 from spf.sim.effects import PlaceToken, Vocabulary
@@ -197,7 +199,7 @@ def test_a_destroyed_unit_leaves_nothing_in_the_means() -> None:
 def test_each_round_reports_the_share_of_units_alive() -> None:
     scenario = _scenario({"Regular": ["1-3: Dazed", "4+: Unit destroyed"]})
     report = simulate(scenario, runs=40, seed=1)
-    assert report.per_round[0].alive == 1 - report.p_destroyed
+    assert report.per_round[0].alive == pytest.approx(1 - report.p_destroyed)
 
 
 def test_a_round_with_no_survivors_has_no_survivor_means() -> None:
