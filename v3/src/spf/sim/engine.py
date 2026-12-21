@@ -159,6 +159,7 @@ def _amplified(strength: int) -> int:
 class Snapshot:
     """The Unit at the end of a Round: Models alive and every Token count."""
 
+    destroyed: bool
     models: int
     future: int
     future_crew: int
@@ -218,6 +219,7 @@ class UnitState:
         tokens.update(f"bleed[{strength}]" for strength in self.bleeds if strength)
         tokens.update(f"poison[{strength}]" for strength in self.poisons if strength)
         return Snapshot(
+            destroyed=self.destroyed,
             models=0 if self.destroyed else self.models,
             future=self.future,
             future_crew=self.future_crew,
