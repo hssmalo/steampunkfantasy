@@ -25,14 +25,25 @@ class Spread:
 
 
 @dataclass(frozen=True, kw_only=True)
+class SurvivorMeans:
+    """What a Unit that is not destroyed carries on average at the end of a Round."""
+
+    future: float
+    future_crew: float
+    tokens: dict[str, float]
+
+
+@dataclass(frozen=True, kw_only=True)
 class RoundSummary:
     """The mean state at the end of one Round, a finished run held at its end."""
 
     round: int
     models: float
-    future: float
-    future_crew: float
-    tokens: dict[str, float]
+    """Mean Models alive over every run, a destroyed Unit counting as none."""
+    alive: float
+    """The share of runs whose Unit is not destroyed."""
+    surviving: SurvivorMeans | None
+    """Means over the runs whose Unit is not destroyed; `None` when there are none."""
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -99,20 +110,31 @@ def _summaries(results: list[RunResult]) -> list[RoundSummary]:
             result.snapshots[min(index, len(result.snapshots) - 1)]
             for result in results
         ]
-        tokens: Counter[str] = Counter()
-        for snapshot in snapshots:
-            tokens.update(snapshot.tokens)
-        runs = len(results)
+        survivors = [snapshot for snapshot in snapshots if not snapshot.destroyed]
         summaries.append(
             RoundSummary(
                 round=index,
-                models=sum(snapshot.models for snapshot in snapshots) / runs,
-                future=sum(snapshot.future for snapshot in snapshots) / runs,
-                future_crew=sum(snapshot.future_crew for snapshot in snapshots) / runs,
-                tokens={name: count / runs for name, count in sorted(tokens.items())},
+                models=sum(snapshot.models for snapshot in snapshots) / len(snapshots),
+                alive=len(survivors) / len(snapshots),
+                surviving=_survivor_means(survivors),
             )
         )
     return summaries
+
+
+def _survivor_means(survivors: list[Snapshot]) -> SurvivorMeans | None:
+    """Average the Snapshots of the Units that are not destroyed."""
+    if not survivors:
+        return None
+    tokens: Counter[str] = Counter()
+    for snapshot in survivors:
+        tokens.update(snapshot.tokens)
+    count = len(survivors)
+    return SurvivorMeans(
+        future=sum(snapshot.future for snapshot in survivors) / count,
+        future_crew=sum(snapshot.future_crew for snapshot in survivors) / count,
+        tokens={name: total / count for name, total in sorted(tokens.items())},
+    )
 
 
 def _rounds(results: list[RunResult]) -> dict[EndedBy, dict[int, int]]:

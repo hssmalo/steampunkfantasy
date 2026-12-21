@@ -7,6 +7,11 @@ the person running the agent) answer them on the issue when they have time.
 Each round can be a new session, so the issue itself holds the whole state:
 nothing an agent needs to resume lives anywhere else.
 
+**Run one only when the human asks for it.** By default a grilling is held in
+the chat, with the human who started it, even when the grilling is about an
+issue (`/grill-with-docs Issue 263`). Naming an issue only says what to grill
+about, not where to ask the questions.
+
 The grilling skill's rules all still apply: design tree, frontier, rounds,
 recommendations worded so that "yes" accepts them, facts looked up by the agent
 rather than asked for, and nothing implemented until the human confirms. This

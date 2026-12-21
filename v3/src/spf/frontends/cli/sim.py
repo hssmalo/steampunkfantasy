@@ -31,6 +31,11 @@ NO_POINTS = "\N{EN DASH}"
 """How a Unit with no Cost shows its Points and E(Points Destroyed)."""
 NOT_ROLLED = "\N{EM DASH}"
 """The Row and Hits of a Heal or Repair Instance under Not simulated."""
+NO_SURVIVORS = "\N{EM DASH}"
+"""What a mean over the surviving Units shows when every Unit is destroyed."""
+SURVIVOR_CAPTION = "Future and Tokens: mean over surviving Units"
+"""Says under a mean-state table which of its columns are taken over survivors."""
+_SURVIVOR_COLUMNS = ("Future", "Future Crew")
 
 
 def add_commands(app: cyclopts.App) -> None:
@@ -342,11 +347,12 @@ def _unit_lines(
         "Models lost",
         "Round",
         "Models",
-        "Future",
-        "Future Crew",
+        *_SURVIVOR_COLUMNS,
         *tokens,
         title="Mean state at the end of the last Round",
         title_justify="left",
+        caption=SURVIVOR_CAPTION,
+        caption_justify="left",
     )
     numbers = [[str(n)] for n in positions] if positions is not None else None
     for i, (report, final) in enumerate(zip(reports, finals, strict=True)):
@@ -359,9 +365,7 @@ def _unit_lines(
             f"{report.models_lost.mean:.2f}",
             str(final.round),
             f"{final.models:.2f}",
-            f"{final.future:.2f}",
-            f"{final.future_crew:.2f}",
-            *(f"{final.tokens.get(name, 0.0):.2f}" for name in tokens),
+            *_survivor_cells(final, tokens),
         )
     return lines
 
@@ -452,19 +456,20 @@ def print_report(report: DamageReport) -> None:
     per_round = Table(
         "Round",
         "Models",
-        "Future",
-        "Future Crew",
+        "Alive",
+        *_SURVIVOR_COLUMNS,
         *tokens,
         title="Mean state at the end of each Round",
         title_justify="left",
+        caption=SURVIVOR_CAPTION,
+        caption_justify="left",
     )
     for summary in report.per_round:
         per_round.add_row(
             str(summary.round),
             f"{summary.models:.2f}",
-            f"{summary.future:.2f}",
-            f"{summary.future_crew:.2f}",
-            *(f"{summary.tokens.get(name, 0.0):.2f}" for name in tokens),
+            f"{summary.alive:.1%}",
+            *_survivor_cells(summary, tokens),
         )
     stdout.print(per_round)
 
@@ -502,8 +507,25 @@ def expected_points_text(value: float | None) -> str:
 
 def token_columns(per_round: Iterable[RoundSummary]) -> list[str]:
     """List every Token any Round holds, a token's strengths smallest first."""
-    names = {name for summary in per_round for name in summary.tokens}
+    names = {
+        name
+        for summary in per_round
+        if summary.surviving is not None
+        for name in summary.surviving.tokens
+    }
     return sorted(names, key=_by_strength)
+
+
+def _survivor_cells(summary: RoundSummary, tokens: list[str]) -> list[str]:
+    """Show Future, Future Crew and each Token, or `NO_SURVIVORS` in every cell."""
+    means = summary.surviving
+    if means is None:
+        return [NO_SURVIVORS] * (len(_SURVIVOR_COLUMNS) + len(tokens))
+    return [
+        f"{means.future:.2f}",
+        f"{means.future_crew:.2f}",
+        *(f"{means.tokens.get(name, 0.0):.2f}" for name in tokens),
+    ]
 
 
 def _by_strength(name: str) -> tuple[str, int]:

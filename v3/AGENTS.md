@@ -24,7 +24,8 @@ validates/displays them.
 
 - **[`docs/agents/async-grilling.md`](docs/agents/async-grilling.md)** — a
   grilling run on a GitHub issue: questions posted as issue comments, answered
-  there, and resumed by later sessions.
+  there, and resumed by later sessions. Only on request: a grilling is held
+  in the chat by default, even when it is about an issue.
 
 ## Agent skills
 

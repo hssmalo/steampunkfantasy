@@ -7,10 +7,12 @@ whatever the dice do.
 from collections.abc import Mapping
 from dataclasses import replace
 
+import pytest
+
 from spf.schemas.type_aliases import DamageTable, DamageTableName
 from spf.sim.dice import Dice
 from spf.sim.effects import PlaceToken, Vocabulary
-from spf.sim.report import simulate
+from spf.sim.report import RoundSummary, SurvivorMeans, simulate
 from spf.sim.scenario import Healer, Hit, Inputs, Scenario, Start
 from spf.sim.tables import compile_table
 
@@ -40,6 +42,11 @@ def _scenario(
             max_rounds=max_rounds,
         ),
     )
+
+
+def _surviving(summary: RoundSummary) -> SurvivorMeans:
+    assert summary.surviving is not None
+    return summary.surviving
 
 
 def test_certain_destruction() -> None:
@@ -110,7 +117,7 @@ def test_each_round_averages_over_every_run() -> None:
     assert [summary.round for summary in report.per_round] == [0, 1]
     assert report.per_round[0].models == 4
     assert 3 < report.per_round[1].models < 4
-    assert report.per_round[1].tokens == {}
+    assert _surviving(report.per_round[1]).tokens == {}
 
 
 def test_a_finished_run_is_carried_forward() -> None:
@@ -119,7 +126,9 @@ def test_a_finished_run_is_carried_forward() -> None:
         {"Regular": ["1+: Dazed"]}, hits=0, tokens=[bleed], max_rounds=6
     )
     report = simulate(scenario, runs=50, seed=2)
-    dazed = [summary.tokens.get("dazed", 0.0) for summary in report.per_round]
+    dazed = [
+        _surviving(summary).tokens.get("dazed", 0.0) for summary in report.per_round
+    ]
     assert dazed == sorted(dazed)
 
 
@@ -130,7 +139,7 @@ def test_a_destroyed_unit_counts_as_no_models_alive() -> None:
 
 def test_mean_token_counts_per_round() -> None:
     report = simulate(_scenario({"Regular": ["1+: Dazed"]}, hits=2), runs=5, seed=1)
-    assert report.per_round[0].tokens == {"dazed": 2.0}
+    assert _surviving(report.per_round[0]).tokens == {"dazed": 2.0}
 
 
 def test_the_entry_table_comes_first() -> None:
@@ -163,3 +172,46 @@ def test_healing_counts_add_up_over_runs() -> None:
     report = simulate(scenario, runs=6, seed=1)
     assert report.healing == {"Extinguish one Fire": 6}
     assert report.unplayed_healing == ["Heal[three-ish, self, 1st Healing]"]
+
+
+def test_token_means_are_over_the_surviving_units() -> None:
+    # Every run either gains one Dazed or is destroyed, so each survivor has one.
+    scenario = _scenario({"Regular": ["1-3: Dazed", "4+: Unit destroyed"]})
+    report = simulate(scenario, runs=40, seed=1)
+    assert _surviving(report.per_round[0]).tokens == {"dazed": 1.0}
+
+
+def test_a_destroyed_unit_leaves_nothing_in_the_means() -> None:
+    # Survivors keep the starting Dazed and gain one; a destroyed Unit had one.
+    dazed = PlaceToken(name="dazed")
+    scenario = _scenario({"Regular": ["1-3: Dazed", "4+: Unit destroyed"]})
+    start = Start(
+        hits=[Hit(dice=Dice.parse("d6"))], tokens=[dazed], future=1, future_crew=1
+    )
+    scenario = replace(scenario, inputs=replace(scenario.inputs, start=start))
+    report = simulate(scenario, runs=40, seed=1)
+    assert 0 < report.p_destroyed < 1
+    assert _surviving(report.per_round[0]) == SurvivorMeans(
+        future=1.0, future_crew=1.0, tokens={"dazed": 2.0}
+    )
+
+
+def test_each_round_reports_the_share_of_units_alive() -> None:
+    scenario = _scenario({"Regular": ["1-3: Dazed", "4+: Unit destroyed"]})
+    report = simulate(scenario, runs=40, seed=1)
+    assert report.per_round[0].alive == pytest.approx(1 - report.p_destroyed)
+
+
+def test_a_round_with_no_survivors_has_no_survivor_means() -> None:
+    report = simulate(_scenario({"Regular": ["1+: Unit destroyed"]}), runs=5, seed=1)
+    assert report.per_round[0].alive == 0
+    assert report.per_round[0].surviving is None
+
+
+def test_a_temporarily_killed_unit_survives_with_its_tokens() -> None:
+    dazed = PlaceToken(name="dazed")
+    scenario = _scenario({"Regular": ["1+: Temporarily kill 4 models"]}, tokens=[dazed])
+    report = simulate(scenario, runs=5, seed=1)
+    final = report.per_round[0]
+    assert (final.models, final.alive) == (0, 1)
+    assert _surviving(final).tokens == {"dazed": 1.0}

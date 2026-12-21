@@ -28,7 +28,7 @@ from spf.frontends.cli.sim import (
 )
 from spf.schemas.type_aliases import DamageTable, RaceName
 from spf.sim.effects import Vocabulary
-from spf.sim.report import DamageReport, RoundSummary, simulate
+from spf.sim.report import DamageReport, RoundSummary, SurvivorMeans, simulate
 from spf.sim.scenario import Inputs, Scenario, parse_hits, parse_start
 from spf.sim.tables import CompiledTable, compile_table
 from tests.conftest import (
@@ -167,7 +167,8 @@ def test_an_unparsed_stretch_is_colored() -> None:
 
 
 def _round(**tokens: float) -> RoundSummary:
-    return RoundSummary(round=0, models=1.0, future=0.0, future_crew=0.0, tokens=tokens)
+    surviving = SurvivorMeans(future=0.0, future_crew=0.0, tokens=tokens)
+    return RoundSummary(round=0, models=1.0, alive=1.0, surviving=surviving)
 
 
 def test_token_columns_order_strengths_by_size() -> None:
