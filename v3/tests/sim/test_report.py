@@ -177,3 +177,18 @@ def test_token_means_are_over_the_surviving_units() -> None:
     scenario = _scenario({"Regular": ["1-3: Dazed", "4+: Unit destroyed"]})
     report = simulate(scenario, runs=40, seed=1)
     assert _surviving(report.per_round[0]).tokens == {"dazed": 1.0}
+
+
+def test_a_destroyed_unit_leaves_nothing_in_the_means() -> None:
+    # Survivors keep the starting Dazed and gain one; a destroyed Unit had one.
+    dazed = PlaceToken(name="dazed")
+    scenario = _scenario({"Regular": ["1-3: Dazed", "4+: Unit destroyed"]})
+    start = Start(
+        hits=[Hit(dice=Dice.parse("d6"))], tokens=[dazed], future=1, future_crew=1
+    )
+    scenario = replace(scenario, inputs=replace(scenario.inputs, start=start))
+    report = simulate(scenario, runs=40, seed=1)
+    assert 0 < report.p_destroyed < 1
+    assert _surviving(report.per_round[0]) == SurvivorMeans(
+        future=1.0, future_crew=1.0, tokens={"dazed": 2.0}
+    )
