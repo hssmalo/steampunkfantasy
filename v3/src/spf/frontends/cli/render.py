@@ -13,7 +13,7 @@ import cyclopts
 
 from spf import races
 from spf.armies import io
-from spf.console import stderr, stdout
+from spf.console import print_error, stdout
 from spf.lint import latex, loading
 from spf.render import Product, render
 from spf.render.army_pack import build_pack
@@ -118,7 +118,7 @@ def render_cards(
     try:
         army = io.load_army(army_name)
     except (FileNotFoundError, ValueError) as err:
-        stderr.print(f"[red]Error:[/] {err}")
+        print_error(err)
         raise SystemExit(1) from None
 
     stem = safe_stem(army_name)
@@ -140,7 +140,7 @@ def render_army_rules(
     try:
         army = io.load_army(army_name)
     except (FileNotFoundError, ValueError) as err:
-        stderr.print(f"[red]Error:[/] {err}")
+        print_error(err)
         raise SystemExit(1) from None
 
     stem = safe_stem(army_name)
@@ -172,7 +172,7 @@ def render_general_rules(
         # are the same directory.
         rulebook = build_rulebook(get_rulebook(index_path), rules_dir=index_path.parent)
     except (FileNotFoundError, ValueError) as err:
-        stderr.print(f"[red]Error:[/] {err}")
+        print_error(err)
         raise SystemExit(1) from None
 
     fmt = get_format(opts.format)
@@ -196,9 +196,7 @@ def render_army_pack(
     """
     opts = opts or RenderOpts()
     if bool(index) == bool(army_names):
-        stderr.print(
-            "[red]Error:[/] give exactly one of --index INDEX or one or more Army names"
-        )
+        print_error("give exactly one of --index INDEX or one or more Army names")
         raise SystemExit(1)
 
     try:
@@ -215,7 +213,7 @@ def render_army_pack(
             title = ARMY_PACK_TITLE
             stem = ARMY_PACK_STEM
     except (FileNotFoundError, ValueError) as err:
-        stderr.print(f"[red]Error:[/] {err}")
+        print_error(err)
         raise SystemExit(1) from None
 
     pack = build_pack(
@@ -240,7 +238,7 @@ def render_race_overview(
     try:
         race_config = races.get_race(race_name)
     except (FileNotFoundError, ValueError) as err:
-        stderr.print(f"[red]Error:[/] {err}")
+        print_error(err)
         raise SystemExit(1) from None
 
     # The Race Name is the stem: it is the name of the TOML file the catalogue
@@ -266,7 +264,7 @@ def render_gallery(
     try:
         race_config = races.get_race(race_name)
     except (FileNotFoundError, ValueError) as err:
-        stderr.print(f"[red]Error:[/] {err}")
+        print_error(err)
         raise SystemExit(1) from None
 
     gallery = build_gallery(

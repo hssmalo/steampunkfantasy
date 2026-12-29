@@ -11,7 +11,7 @@ from rich.text import Text
 
 from spf import races
 from spf.armies import io
-from spf.console import stderr, stdout
+from spf.console import print_error, stdout
 from spf.frontends.cli.suggest import resolve_or_raise
 from spf.prose import plain
 from spf.registry import load_registry
@@ -218,7 +218,7 @@ def damage_army(  # noqa: PLR0913
     try:
         army = io.load_army(army_name)
     except (FileNotFoundError, ValueError) as err:
-        stderr.print(f"[red]Error:[/] {err}")
+        print_error(err)
         raise SystemExit(1) from None
     registry = load_registry()
     inputs = _inputs(
