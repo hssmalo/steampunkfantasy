@@ -10,7 +10,7 @@ unit = "elf_at_gun"
 [units]
 
 [units.elf_at_gun]
-race = "dwarf"
+race = "elf"
 name = "Elf AT-gun"
 models = ["elf_at_gun"]
 size = "large"

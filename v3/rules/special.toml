@@ -139,7 +139,7 @@ no_regular_damage = "No regular damage."
 name = "Forced Break"
 signature = "Forced Break"
 slots = ["range"]
-effect = "If fired upon in 2nd gunnery phase, the target unit must break to a slower speed if one is available."
+effect = "After 3rd movement phase, the target unit must break to a slower speed if one is available. For this purpose any land speed counts as slower than any flying speeds."
 
 
 [special.weakest_armor]
@@ -689,7 +689,7 @@ see_also = ["special.resistance"]
 #
 
 [special.vulnerability.variants]
-add_d4_fire = "Every time this unit takes at least 1 point of regular damage after resistances, it also takes an additional d4 fire damage (apply fire resistance if any)"
+add_fire = "Every time this unit takes at least 1 point of regular damage after resistances, apply a  fire token as if the weapon had fire special"
 
 [special.escape_artist]
 name = "Escape Artist"

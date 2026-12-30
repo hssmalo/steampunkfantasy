@@ -88,6 +88,7 @@ type RaceName = Literal[
 type DamageTableName = Literal["Crew", "Critical", "Inner", "Psychic", "Regular"]
 type EquipmentHolder = Literal[
     "Independent",
+    "Armor",
     "Grenades",
     "Broadside",
     "Hands",

@@ -3,13 +3,17 @@
 A record of deliberate balance changes to the Race data in `races/`. It captures
 *why* a Unit, Model, Equipment, or Special was changed.
 
-| Date       | Race         | Description                                                                 | Why
-|20.12.2026  | All          | Modification of damage tables                                               | Used simulator to balance damage tables.
-|19.12.2026  | Elf          | Eagle Rider: doubled assault strength and deflection, but 5+ to hit.        | Same as all other elves, easier to remember.
-|19.12.2026  | Elf          | Minor cavalry got poison resistance 2, major 3                              | Easier to remember.
-|19.12.2026  | Elf          | Sauropod Rider: got Elf AT gun spawn                                        | Makes more sense.
-|19.12.2026  | Dwarf        | Vest of life support: 12cp instead of 8.                                    | Changes to bleed makes if ar far better.
-|19.12.2026  | Dwarf        | Balrog: got fire immunity and one less poison resistance (now 5)            | Immunity to fire simpler. Minor acid changes, he doesnot need 6 poison resistance any more
+| Date       | Race         | Description                                                                            | Why
+|30.12.2026  | Gnome        | Mechanical Owl now gives spot orders.                                                  | Seemed fitting and fun.
+|30.12.2026  | Gnome        | Improved Medical armor: reduces resistances, got endurance tokens and heal, cost more  | Fire resistance now helps more than previously.
+|30.12.2026  | Gnome        | Medical armor: reduced fire resistance                                                 | Fire resistance now helps more than previously.
+|30.12.2026  | Gnome        | Regular (slightly buffed) and improved plasma shields now sets unit on fire if fails.  | Fire damage as used here does not exist any more
+|20.12.2026  | All          | Modification of damage tables                                                          | Used simulator to balance damage tables.
+|19.12.2026  | Elf          | Eagle Rider: doubled assault strength and deflection, but 5+ to hit.                   | Same as all other elves, easier to remember.
+|19.12.2026  | Elf          | Minor cavalry got poison resistance 2, major 3                                         | Easier to remember.
+|19.12.2026  | Elf          | Sauropod Rider: got Elf AT gun spawn                                                   | Makes more sense.
+|19.12.2026  | Dwarf        | Vest of life support: 12cp instead of 8.                                               | Changes to bleed makes if ar far better.
+|19.12.2026  | Dwarf        | Balrog: got fire immunity and one less poison resistance (now 5)                       | Immunity to fire simpler. Minor acid changes, he doesnot need 6 poison resistance any more
 | 19.12.2026 | Dwarf        | All types of infantry now has poison resistance 3 and fire resistance 2     | Make it easier to remember and uniformity.
 | 16.12.2026 | Dwarf        | SteampowerArmor one less poison resistance and lost acid resistance         | Do not need it after redo of minor acid.
 | 16.12.2026 | Abomination  | Frog Cavalry got Chs,Chs,Flee and Flee,Flee,Chs orders                      | Frogs needs something, and this could be a small addition.
