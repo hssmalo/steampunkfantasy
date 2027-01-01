@@ -113,6 +113,16 @@ def test_show_army_missing_file_names_the_army_on_stderr(
             _army_data(upgrades=["no_such_upgrade"]),
             "unknown equipment 'no_such_upgrade'",
         ),
+        (
+            "stray-closing-tag",
+            _army_data(upgrades=["[/]"]),
+            "unknown equipment '[/]'",
+        ),
+        (
+            "style-name",
+            _army_data(upgrades=["[dim]"]),
+            "unknown equipment '[dim]'",
+        ),
     ],
 )
 def test_show_army_invalid_file_reports_the_value_error(

@@ -37,7 +37,7 @@ from spf.assets.kinds import KINDS
 from spf.assets.kinds import Kind as AssetKind
 from spf.assets.profiles import EnvReport, describe
 from spf.config import config
-from spf.console import stderr, stdout
+from spf.console import print_error, stderr, stdout
 from spf.schemas import type_aliases as t
 from spf.schemas.config import COMFYUI_ENV_NAMES
 
@@ -165,20 +165,20 @@ def _resolve_image_service(
     try:
         env_name, profile_name = image_opts.resolve_env_profile()
     except ValueError as err:
-        stderr.print(f"[red]Error:[/] {err}")
+        print_error(err)
         raise SystemExit(1) from None
     try:
         svc = _image._build_service(  # noqa: SLF001  wiring the factory
             env=env_name, profile=profile_name
         )
     except ValueError as err:
-        stderr.print(f"[red]Error:[/] {err}")
+        print_error(err)
         raise SystemExit(1) from None
     if validate_refine:
         try:
             _image._resolve_refine(env=env_name, profile=profile_name)  # noqa: SLF001
         except ValueError as err:
-            stderr.print(f"[red]Error:[/] {err}")
+            print_error(err)
             raise SystemExit(1) from None
     return svc, env_name, profile_name
 
@@ -292,8 +292,8 @@ def list_assets(
             # covers the `survey` calls below.
             metadata = races.get_metadata(race_name)
         except pydantic.ValidationError:
-            stderr.print(
-                f"[red]Error:[/] race '{race_name}' does not validate, "
+            print_error(
+                f"race '{race_name}' does not validate, "
                 "so its coverage cannot be reported"
             )
             raise SystemExit(1) from None
@@ -430,7 +430,7 @@ def refine_asset(  # noqa: PLR0913  mirrors promote, plus the Correction and opt
     if (
         image_opts.env is not None or image_opts.profile is not None
     ) and asset_kind.name != "image":
-        stderr.print("[red]Error:[/] --env/--profile apply only to image assets")
+        print_error("--env/--profile apply only to image assets")
         raise SystemExit(1) from None
 
     svc: ComfyUIService | None = None
@@ -471,7 +471,7 @@ def refine_asset(  # noqa: PLR0913  mirrors promote, plus the Correction and opt
                 service=svc,
             )
     except (OSError, ComfyUIError, TypeError, ValueError) as err:
-        stderr.print(f"[red]Error:[/] refinement failed: {err}")
+        print_error(f"refinement failed: {err}")
         raise SystemExit(1) from None
 
     # The *resolved* Lineage: with --promoted there is no `from_` to name, and
@@ -535,7 +535,7 @@ def image(  # noqa: PLR0913  CLI surface, parameters are fixed
     try:
         selected = _image_targets(kind, race, unit, all_=all_, missing=missing)
     except ValueError as err:
-        stderr.print(f"[red]Error:[/] {err}")
+        print_error(err)
         raise SystemExit(1) from None
 
     svc, env_name, profile_name = _resolve_image_service(image_opts)
@@ -583,9 +583,7 @@ def _generate_image(  # noqa: PLR0913  internal seam, parameters are fixed
     # warns instead (ADR 0015). Kept as the genuine error path for any other
     # caller rather than replaced by an assert.
     if not target.brief:  # already normalized by targets(), so no .strip()
-        stderr.print(
-            f"[red]Error:[/] no brief for {target.name!r}, cannot generate an image"
-        )
+        print_error(f"no brief for {target.name!r}, cannot generate an image")
         raise SystemExit(1)
 
     system = config.assets.image.prompt.read_text(encoding="utf-8")
@@ -613,7 +611,7 @@ def _generate_image(  # noqa: PLR0913  internal seam, parameters are fixed
                 service=svc,
             )
     except (OSError, ComfyUIError) as err:
-        stderr.print(f"[red]Error:[/] image generation failed: {err}")
+        print_error(f"image generation failed: {err}")
         raise SystemExit(1) from None
 
     stdout.print(
@@ -674,6 +672,6 @@ def profiles() -> None:
         if report.status.state == "broken":
             broken.append(report.status.detail)
     for detail in broken:
-        stderr.print(f"[red]Error:[/] {detail}")
+        print_error(detail)
     if broken:
         raise SystemExit(1)

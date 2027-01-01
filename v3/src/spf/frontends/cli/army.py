@@ -6,7 +6,7 @@ import cyclopts
 
 from spf.armies import io
 from spf.config import config
-from spf.console import stderr, stdout
+from spf.console import print_error, stdout
 
 
 def add_commands(app: cyclopts.App) -> None:
@@ -32,7 +32,7 @@ def show_army(army_name: str) -> None:
     try:
         army = io.load_army(army_name)
     except (FileNotFoundError, ValueError) as err:
-        stderr.print(f"[red]Error:[/] {err}")
+        print_error(err)
         raise SystemExit(1) from None
 
     io.print_army(army)
@@ -43,7 +43,7 @@ def rules_army(army_name: str) -> None:
     try:
         army = io.load_army(army_name)
     except (FileNotFoundError, ValueError) as err:
-        stderr.print(f"[red]Error:[/] {err}")
+        print_error(err)
         raise SystemExit(1) from None
 
     io.print_army_rules(army)

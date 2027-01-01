@@ -19,7 +19,7 @@ from spf import races
 from spf.armies import io
 from spf.armies.army import Army
 from spf.config import config
-from spf.console import stderr, stdout
+from spf.console import print_error, stdout
 from spf.frontends.cli.render import (
     ARMY_PACK,
     ARMY_PACK_STEM,
@@ -460,7 +460,7 @@ def render_site() -> None:
             get_rulebook(rulebook_path), rules_dir=rulebook_path.parent
         )
     except (FileNotFoundError, ValueError) as err:
-        stderr.print(f"[red]Error:[/] {err}")
+        print_error(err)
         raise SystemExit(1) from None
 
     rulebook_pages = _render_page(

@@ -4,7 +4,7 @@ import cyclopts
 
 from spf import countdown, races, registry, rules
 from spf.config import config
-from spf.console import stderr, stdout
+from spf.console import print_error, stdout
 from spf.render.rulebook import build_rulebook
 
 
@@ -60,7 +60,7 @@ def list_rulebook() -> None:
     try:
         rulebook = build_rulebook(rules.get_rulebook(), rules_dir=config.paths.rules)
     except (FileNotFoundError, ValueError) as err:
-        stderr.print(f"[red]Error:[/] {err}")
+        print_error(err)
         raise SystemExit(1) from None
 
     stdout.print(rulebook.title)
